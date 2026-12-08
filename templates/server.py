@@ -102,7 +102,6 @@ def get_balance(username):
     conn.close()
     return jsonify(dict(row))
 
-# НОВЫЙ МАРШРУТ ДЛЯ СПИСКА КОНТАКТОВ МЕССЕНДЖЕРА
 @app.route('/api/messenger_users')
 def messenger_users():
     conn = get_db()
