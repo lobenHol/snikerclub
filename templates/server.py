@@ -35,13 +35,12 @@ def init_db():
         role TEXT DEFAULT 'user', bg_image TEXT DEFAULT '', nick_color TEXT DEFAULT '#ffffff',
         phone TEXT DEFAULT '', privilege TEXT DEFAULT 'Нет', channels TEXT DEFAULT '', 
         is_banned INTEGER DEFAULT 0, time_left INTEGER DEFAULT 0, is_paused INTEGER DEFAULT 0,
-        is_verified INTEGER DEFAULT 0, glow_color TEXT DEFAULT '#00ffff',
+        is_verified INTEGER DEFAULT 0, glow_color TEXT DEFAULT '#ff00ff',
         stake_balance INTEGER DEFAULT 0
     )''')
     c.execute('''CREATE TABLE IF NOT EXISTS transactions (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT, description TEXT, amount INTEGER, date TEXT)''')
     c.execute('''CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, sender TEXT, receiver TEXT, text TEXT, date TEXT)''')
     
-    # СОЗДАЕМ АДМИНА С ПАРОЛЕМ (admin / admin123)
     c.execute("INSERT OR IGNORE INTO users (username, password, balance, nickname, role, nick_color, phone, is_verified, glow_color) VALUES ('admin', 'admin123', 999999, 'Создатель', 'admin', 'rainbow', '+000 000 000', 1, 'rainbow')")
     conn.commit()
     conn.close()
@@ -103,6 +102,16 @@ def get_balance(username):
     conn.close()
     return jsonify(dict(row))
 
+# НОВЫЙ МАРШРУТ ДЛЯ СПИСКА КОНТАКТОВ МЕССЕНДЖЕРА
+@app.route('/api/messenger_users')
+def messenger_users():
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("SELECT username, nickname, avatar, is_verified, role FROM users")
+    users = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return jsonify(users)
+
 @app.route('/api/admin_action', methods=['POST'])
 def admin_action():
     data = request.json
@@ -122,7 +131,6 @@ def admin_action():
     elif action == 'set_glow': c.execute("UPDATE users SET glow_color=? WHERE username=?", (data['glow'], target))
     elif action == 'set_stake': c.execute("UPDATE users SET stake_balance=? WHERE username=?", (amount, target))
     elif action == 'give_role': c.execute("UPDATE users SET role=? WHERE username=?", (data['role'], target))
-    
     conn.commit()
     conn.close()
     return jsonify({"success": True})
