@@ -29,6 +29,7 @@ def get_db():
 def init_db():
     conn = get_db()
     c = conn.cursor()
+    # ТЕПЕРЬ DEFAULT 0 (БАЛАНС НОВИЧКА)
     c.execute('''CREATE TABLE IF NOT EXISTS users (
         id INTEGER PRIMARY KEY, username TEXT UNIQUE, balance INTEGER DEFAULT 0, 
         nickname TEXT DEFAULT 'Игрок', avatar TEXT DEFAULT '🐱', bio TEXT DEFAULT 'Пусто', 
