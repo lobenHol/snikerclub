@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Minecraft CLUB - Galaxy</title>
+    <title>Minecraft CLUB - Новый Год</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap');
         body { 
-            background: #000 radial-gradient(circle at 50% 50%, #0a0a2a 0%, #000 100%); 
+            background: #0f0f13 radial-gradient(circle at top, #1a1a2e, #0f0f13); 
             color: #fff; font-family: 'Montserrat', sans-serif; margin: 0; padding: 20px; 
             display: flex; flex-direction: column; align-items: center; min-height: 100vh; 
             overflow-x: hidden; position: relative; 
@@ -16,9 +16,19 @@
         @keyframes rainbow { 0% {color: #ff0000;} 20% {color: #ffff00;} 40% {color: #00ff00;} 60% {color: #00ffff;} 80% {color: #0000ff;} 100% {color: #ff0000;} }
         .rainbow-text { animation: rainbow 2s infinite linear; font-weight: 800; text-shadow: 0 0 15px rgba(255,255,255,0.8); }
 
-        #stars-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; overflow: hidden; }
-        .star { position: absolute; background: #fff; border-radius: 50%; animation: twinkle linear infinite; }
-        @keyframes twinkle { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 0; } }
+        /* Снег */
+        #snow-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; overflow: hidden; }
+        .snowflake { position: absolute; top: -10px; background: #fff; border-radius: 50%; animation: fall linear infinite; filter: blur(1px); box-shadow: 0 0 5px #fff; }
+        @keyframes fall { 0% { transform: translateY(0) translateX(0); } 50% { transform: translateY(50vh) translateX(50px); } 100% { transform: translateY(100vh) translateX(0); } }
+
+        /* Гирлянда */
+        .garland { position: fixed; top: 0; left: 0; width: 100%; height: 40px; z-index: 10; display: flex; justify-content: space-around; pointer-events: none; }
+        .bulb { width: 15px; height: 15px; border-radius: 50%; margin-top: 25px; animation: blink 2s infinite alternate; }
+        .bulb.red { background: #ff4b4b; box-shadow: 0 0 10px #ff4b4b; animation-delay: 0s; }
+        .bulb.green { background: #4bff4b; box-shadow: 0 0 10px #4bff4b; animation-delay: 0.5s; }
+        .bulb.blue { background: #4b4bff; box-shadow: 0 0 10px #4b4bff; animation-delay: 1s; }
+        .bulb.yellow { background: #ffff4b; box-shadow: 0 0 10px #ffff4b; animation-delay: 1.5s; }
+        @keyframes blink { 0% { opacity: 1; } 100% { opacity: 0.4; } }
 
         #ban-screen { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000 url('https://www.transparenttextures.com/patterns/stardust.png'); z-index: 10000; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
         #ban-screen h1 { font-size: 80px; color: #00ffff; text-shadow: 0 0 30px #00ffff; margin: 0; }
@@ -27,14 +37,14 @@
         #login-screen h1 { color: #00ffff; font-size: 40px; margin-bottom: 20px; text-shadow: 0 0 20px #00ffff; }
         #login-screen input { padding: 15px; font-size: 20px; width: 300px; border-radius: 10px; border: 2px solid #00ffff; background: #111; color: #fff; text-align: center; margin-bottom: 10px; }
         
-        h1 { background: linear-gradient(90deg, #00ffff, #0088ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; font-size: 36px; margin-bottom: 10px; text-align: center; text-shadow: 0 0 20px #00ffff; }
+        h1 { background: linear-gradient(90deg, #ff00ff, #00ffff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; font-size: 36px; margin-bottom: 10px; text-align: center; text-shadow: 0 0 20px #ff00ff; margin-top: 40px; }
         .container { width: 100%; max-width: 1000px; z-index: 1; }
-        .balance-card { text-align: center; font-size: 28px; font-weight: 600; background: rgba(10, 10, 30, 0.8); backdrop-filter: blur(10px); padding: 15px; border-radius: 15px; border: 2px solid #00ffff; margin-bottom: 20px; color: #fff; box-shadow: 0 0 20px #00ffff; }
+        .balance-card { text-align: center; font-size: 28px; font-weight: 600; background: rgba(30, 30, 40, 0.8); backdrop-filter: blur(10px); padding: 15px; border-radius: 15px; border: 2px solid #00ffff; margin-bottom: 20px; color: #fff; box-shadow: 0 0 20px #00ffff; }
         
         .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; justify-content: center; }
         .tab-btn { background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(10px); border: 1px solid #555; padding: 12px 20px; color: #fff; cursor: pointer; font-weight: 600; transition: all 0.3s ease; border-radius: 10px; }
         .tab-btn.active { background: #00ffff; color: #000; border: none; box-shadow: 0 0 20px #00ffff; }
-        .tab-content { display: none; background: rgba(10, 10, 30, 0.9); border: 1px solid #333; padding: 25px; border-radius: 15px; }
+        .tab-content { display: none; background: rgba(10, 10, 20, 0.9); border: 1px solid #333; padding: 25px; border-radius: 15px; }
         .tab-content.active { display: block; animation: fadeIn 0.4s; }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
@@ -88,16 +98,19 @@
     </style>
 </head>
 <body>
-    <div id="stars-container"></div>
+    <div class="garland">
+        <div class="bulb red"></div><div class="bulb green"></div><div class="bulb blue"></div><div class="bulb yellow"></div>
+        <div class="bulb red"></div><div class="bulb green"></div><div class="bulb blue"></div><div class="bulb yellow"></div>
+        <div class="bulb red"></div><div class="bulb green"></div><div class="bulb blue"></div><div class="bulb yellow"></div>
+    </div>
+    <div id="snow-container"></div>
 
-    <!-- Экран Бана -->
     <div id="ban-screen">
         <h1>ТЫ ЗАБАНЕН</h1>
         <p>Администратор заблокировал ваш доступ.</p>
         <button onclick="openTab('chats'); document.getElementById('ban-screen').style.display='none';" style="margin-top: 20px;">Написать Админу</button>
     </div>
 
-    <!-- Экран Входа/Регистрации -->
     <div id="login-screen">
         <h1>Вход в Minecraft CLUB</h1>
         <input type="text" id="login-username" placeholder="Ваш Ник">
@@ -106,7 +119,6 @@
         <p id="login-error" style="color: red; margin-top: 15px;"></p>
     </div>
 
-    <!-- Модалка Профиля -->
     <div id="modal-profile" onclick="closeProfile()" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 1000; justify-content: center; align-items: center;">
         <div class="modal-content" onclick="event.stopPropagation();" style="background: #111; padding: 30px; border-radius: 15px; border: 2px solid #00ffff; text-align: center; min-width: 300px;">
             <div class="big-avatar" id="modal-avatar" style="margin: 0 auto 20px auto;">🐱</div>
@@ -119,7 +131,6 @@
         </div>
     </div>
 
-    <!-- Анимация Покупки -->
     <div id="purchase-effect">
         <div id="papers-container"></div>
         <div class="envelope" id="envelope">✉️</div>
@@ -140,7 +151,6 @@
             <button class="tab-btn" onclick="openTab('settings')">⚙️ Настройки</button>
         </div>
 
-        <!-- ПРОФИЛЬ -->
         <div id="profile" class="tab-content active">
             <div class="panel">
                 <div id="profile-view" class="profile-header">
@@ -206,7 +216,6 @@
             </div>
         </div>
 
-        <!-- ЧАТЫ -->
         <div id="chats" class="tab-content">
             <div class="chat-layout">
                 <div class="chat-list">
@@ -225,7 +234,6 @@
             </div>
         </div>
 
-        <!-- КЕЙСЫ, МИНЕР, КОЛЕСО -->
         <div id="cases" class="tab-content">
             <div class="tariffs">
                 <div class="card" onclick="openCase(50)"><h4>Кейс 50 ₽</h4><p>95% → 25 ₽ / 5% → 100 ₽</p><strong>50 ₽</strong></div>
@@ -257,7 +265,6 @@
             </div>
         </div>
 
-        <!-- НАСТРОЙКИ (Тут скрытая админка) -->
         <div id="settings" class="tab-content">
             <h3>⚙️ Настройки аккаунта</h3>
             
@@ -292,7 +299,6 @@
             </div>
         </div>
 
-        <!-- АДМИНКА (Скрытая) -->
         <div id="admin" class="tab-content" style="display: none;">
             <h3>👑 Админ-панель</h3>
             <div id="admin-panel-content">
@@ -330,6 +336,10 @@
                 <h4 style="margin-top: 20px;">Свечение профиля</h4>
                 <input type="text" id="glow-color" placeholder="Цвет (напр. #00ffff или rainbow)">
                 <button onclick="setGlow()">Установить свечение</button>
+                
+                <h4 style="margin-top: 20px;">Выдать номер телефона</h4>
+                <input type="text" id="phone-value" placeholder="Номер (напр. +7999...)">
+                <button onclick="setPhone()">Выдать номер</button>
             </div>
         </div>
     </div>
@@ -340,19 +350,19 @@
         let username = localStorage.getItem('sniker_username');
         let balance = 0; let timeLeft = 0; let timerInterval; let myProfile = {};
         let currentChat = 'admin';
+        let chatRefreshInterval;
 
-        // Галактический фон (Звезды)
-        const starsContainer = document.getElementById('stars-container');
-        for(let i=0; i<100; i++) {
-            const star = document.createElement('div');
-            star.classList.add('star');
-            const size = Math.random() * 3;
-            star.style.width = size + 'px'; star.style.height = size + 'px';
-            star.style.left = Math.random() * 100 + 'vw';
-            star.style.top = Math.random() * 100 + 'vh';
-            star.style.animationDuration = (Math.random() * 3 + 2) + 's';
-            starsContainer.appendChild(star);
-        }
+        const snowContainer = document.getElementById('snow-container');
+        setInterval(() => {
+            const flake = document.createElement('div');
+            flake.classList.add('snowflake');
+            const size = Math.random() * 5 + 2;
+            flake.style.width = size + 'px'; flake.style.height = size + 'px';
+            flake.style.left = Math.random() * 100 + 'vw';
+            flake.style.animationDuration = (Math.random() * 3 + 3) + 's';
+            flake.style.opacity = Math.random() * 0.5 + 0.3;
+            snowContainer.appendChild(flake); setTimeout(() => { flake.remove(); }, 6000);
+        }, 50);
 
         if (username) { document.getElementById('login-screen').style.display = 'none'; updateBalance(); }
         else { document.getElementById('login-screen').style.display = 'flex'; }
@@ -370,7 +380,6 @@
                     document.getElementById('login-screen').style.display = 'none';
                     updateBalance();
                 } else {
-                    // Если не удалось, пробуем зарегистрировать
                     fetch('/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: inputUser, password: inputPass }) })
                     .then(res => res.json()).then(regData => {
                         if (regData.success) {
@@ -391,12 +400,20 @@
             document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
             document.getElementById(tabId).classList.add('active'); 
             if(event) event.target.classList.add('active');
-            if (tabId === 'chats') openChat('admin');
+            
+            if (tabId === 'chats') {
+                openChat('admin');
+                if (chatRefreshInterval) clearInterval(chatRefreshInterval);
+                chatRefreshInterval = setInterval(loadMessages, 2000);
+            } else {
+                if (chatRefreshInterval) clearInterval(chatRefreshInterval);
+            }
         }
 
         function updateBalance() {
             if (!username) return;
             fetch('/api/balance/' + username).then(res => res.json()).then(data => {
+                if(data.error) return alert(data.error);
                 myProfile = data;
                 balance = data.balance;
                 timeLeft = data.time_left;
@@ -405,6 +422,7 @@
                 document.getElementById('p-nickname').innerHTML = data.nickname + (data.is_verified ? ' <span class="verified-badge">✓</span>' : '');
                 document.getElementById('p-balance').innerText = '💰 ' + data.balance + ' ₽';
                 document.getElementById('p-time').innerText = '⏱️ Время: ' + data.time_left + ' сек';
+                document.getElementById('p-role').innerText = 'Роль: ' + (data.role === 'admin' ? 'Админ' : data.role === 'support' ? 'Поддержка' : data.role === 'zam' ? 'Зам Админа' : data.role === 'moder' ? 'Модератор' : 'Игрок');
                 
                 if (data.is_banned === 1) document.getElementById('ban-screen').style.display = 'flex';
                 if(data.avatar) document.getElementById('p-avatar').innerText = data.avatar;
@@ -500,14 +518,11 @@
             setTimeout(() => { effect.style.display = 'none'; }, 4500);
         }
 
-        // --- АДМИНКА (СКРЫТАЯ) ---
+        // --- АДМИНКА ---
         function processConsole() {
             const cmd = document.getElementById('console-input').value.trim().toLowerCase();
-            if (cmd === 'admin') {
-                document.getElementById('admin-console').style.display = 'block';
-            } else {
-                alert("Неизвестная команда");
-            }
+            if (cmd === 'admin') document.getElementById('admin-console').style.display = 'block';
+            else alert("Неизвестная команда");
         }
 
         function loginAdmin() {
@@ -519,7 +534,7 @@
                     openTab('admin'); 
                     loadAdminUsers(); 
                 } 
-                else { alert("Неверный логин или пароль"); }
+                else alert("Неверный логин или пароль");
             });
         }
 
@@ -595,7 +610,13 @@
             .then(() => { alert('Свечение установлено!'); });
         }
 
-        // --- НАСТРОЙКИ ---
+        function setPhone() {
+            const target = document.getElementById('admin-target').value;
+            const phone = document.getElementById('phone-value').value;
+            fetch('/api/admin_action', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ target: target, action: 'set_phone', phone: phone }) })
+            .then(() => { alert('Номер выдан!'); loadAdminUsers(); });
+        }
+
         function changeUsername() {
             const newName = document.getElementById('new-username').value.trim();
             if (!newName) return alert("Введите новый ник!");
@@ -606,9 +627,7 @@
                     username = newName;
                     document.getElementById('change-msg').innerText = "Ник изменен!";
                     updateBalance();
-                } else {
-                    document.getElementById('change-msg').innerText = data.message;
-                }
+                } else document.getElementById('change-msg').innerText = data.message;
             });
         }
 
@@ -623,7 +642,7 @@
             location.reload();
         }
 
-        // --- ЧАТЫ (С ИИ) ---
+        // ЧАТ
         function openChat(contact) {
             currentChat = contact;
             document.getElementById('chat-header-name').innerText = contact === 'admin' ? '👑 Администратор' : '🤖 ИИ Поддержка';
@@ -634,15 +653,28 @@
             if (!currentChat) return;
             fetch('/api/get_messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user: username, contact: currentChat }) })
             .then(res => res.json()).then(msgs => {
-                const box = document.getElementById('chat-messages'); box.innerHTML = '';
-                msgs.forEach(m => { box.innerHTML += `<div class="msg ${m.sender === username ? 'user' : 'bot'}">${m.text}</div>`; });
-                box.scrollTop = box.scrollHeight;
+                const box = document.getElementById('chat-messages'); 
+                const isScrolledToBottom = box.scrollHeight - box.scrollTop === box.clientHeight;
+                
+                box.innerHTML = '';
+                msgs.forEach(m => { 
+                    const isMe = m.sender === username;
+                    box.innerHTML += `<div class="msg ${isMe ? 'user' : 'bot'}">${m.text}</div>`; 
+                });
+                
+                if (isScrolledToBottom || msgs.length > 0) box.scrollTop = box.scrollHeight;
             });
         }
 
         function sendMessage() {
-            const input = document.getElementById('message-input'); const text = input.value.trim(); if (!text) return;
-            const box = document.getElementById('chat-messages'); box.innerHTML += `<div class="msg user">${text}</div>`; input.value = ''; box.scrollTop = box.scrollHeight;
+            const input = document.getElementById('message-input'); 
+            const text = input.value.trim(); 
+            if (!text) return;
+            
+            const box = document.getElementById('chat-messages'); 
+            box.innerHTML += `<div class="msg user">${text}</div>`; 
+            input.value = ''; 
+            box.scrollTop = box.scrollHeight;
 
             fetch('/api/send_message', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sender: username, receiver: currentChat, text: text }) });
 
@@ -653,13 +685,15 @@
                 if (text.toLowerCase().includes('привилегия')) reply = "Привилегии дают цветной ник и каналы.";
                 
                 setTimeout(() => {
-                    box.innerHTML += `<div class="msg bot">${reply}</div>`; box.scrollTop = box.scrollHeight;
-                    fetch('/api/send_message', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sender: 'support', receiver: username, text: reply }) });
+                    fetch('/api/send_message', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sender: 'support', receiver: username, text: reply }) })
+                    .then(() => loadMessages());
                 }, 1000);
+            } else {
+                loadMessages();
             }
         }
 
-        // --- КЕЙСЫ, МИНЕР, КОЛЕСО ---
+        // КЕЙСЫ, МИНЕР, КОЛЕСО
         function openCase(price) {
             if (balance < price) return alert("Мало денег!");
             if (price === 200 && Math.random() < 0.005) {
@@ -709,7 +743,7 @@
             .then(() => { updateBalance(); document.getElementById('wheel-result').innerText = `Выпало: ${win} ₽`; });
         }
 
-        // --- АВАТАРКИ И ЦВЕТА ---
+        // АВАТАРКИ И ЦВЕТА
         const avatars = ['🐱', '🐶', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '👽', '🤖', '💀', '👻', '🔥', '💎', '👑', '🍀'];
         let selectedAvatar = '🐱';
         const avatarList = document.getElementById('avatar-list');
