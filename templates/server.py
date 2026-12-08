@@ -30,18 +30,19 @@ def init_db():
     conn = get_db()
     c = conn.cursor()
     c.execute('''CREATE TABLE IF NOT EXISTS users (
-        id INTEGER PRIMARY KEY, username TEXT UNIQUE, balance INTEGER DEFAULT 0, 
+        id INTEGER PRIMARY KEY, username TEXT UNIQUE, password TEXT, balance INTEGER DEFAULT 0, 
         nickname TEXT DEFAULT 'Игрок', avatar TEXT DEFAULT '🐱', bio TEXT DEFAULT 'Пусто', 
         role TEXT DEFAULT 'user', bg_image TEXT DEFAULT '', nick_color TEXT DEFAULT '#ffffff',
         phone TEXT DEFAULT '', privilege TEXT DEFAULT 'Нет', channels TEXT DEFAULT '', 
         is_banned INTEGER DEFAULT 0, time_left INTEGER DEFAULT 0, is_paused INTEGER DEFAULT 0,
-        is_verified INTEGER DEFAULT 0, glow_color TEXT DEFAULT '#ff00ff',
+        is_verified INTEGER DEFAULT 0, glow_color TEXT DEFAULT '#00ffff',
         stake_balance INTEGER DEFAULT 0
     )''')
     c.execute('''CREATE TABLE IF NOT EXISTS transactions (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT, description TEXT, amount INTEGER, date TEXT)''')
     c.execute('''CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, sender TEXT, receiver TEXT, text TEXT, date TEXT)''')
     
-    c.execute("INSERT OR IGNORE INTO users (username, balance, nickname, role, nick_color, phone, is_verified, glow_color) VALUES ('admin', 999999, 'Создатель', 'admin', 'rainbow', '+000 000 000', 1, 'rainbow')")
+    # СОЗДАЕМ АДМИНА С ПАРОЛЕМ (admin / admin123)
+    c.execute("INSERT OR IGNORE INTO users (username, password, balance, nickname, role, nick_color, phone, is_verified, glow_color) VALUES ('admin', 'admin123', 999999, 'Создатель', 'admin', 'rainbow', '+000 000 000', 1, 'rainbow')")
     conn.commit()
     conn.close()
 
@@ -50,6 +51,41 @@ init_db()
 @app.route('/')
 def index():
     return render_template('index.html')
+
+@app.route('/api/register', methods=['POST'])
+def register():
+    data = request.json
+    user = data['username']
+    pwd = data['password']
+    
+    if user.lower() in ['admin', 'sterti']: return jsonify({"success": False, "message": "Это имя занято!"})
+    
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("SELECT * FROM users WHERE username=?", (user,))
+    if c.fetchone():
+        conn.close()
+        return jsonify({"success": False, "message": "Этот ник уже занят!"})
+        
+    c.execute("INSERT INTO users (username, password, nickname) VALUES (?, ?, ?)", (user, pwd, user))
+    conn.commit()
+    conn.close()
+    return jsonify({"success": True})
+
+@app.route('/api/login', methods=['POST'])
+def login():
+    data = request.json
+    user = data['username']
+    pwd = data['password']
+    
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("SELECT * FROM users WHERE username=? AND password=?", (user, pwd))
+    row = c.fetchone()
+    conn.close()
+    
+    if row: return jsonify({"success": True, "user": dict(row)})
+    return jsonify({"success": False, "message": "Неверный ник или пароль!"})
 
 @app.route('/api/admin_login', methods=['POST'])
 def admin_login():
@@ -64,44 +100,8 @@ def get_balance(username):
     c = conn.cursor()
     c.execute("SELECT * FROM users WHERE username=?", (username,))
     row = c.fetchone()
-    if not row:
-        if username.lower() == 'admin': return jsonify({"error": "Это имя занято!"}), 403
-        c.execute("INSERT INTO users (username, balance, nickname) VALUES (?, 0, ?)", (username, username))
-        conn.commit()
-        c.execute("SELECT * FROM users WHERE username=?", (username,))
-        row = c.fetchone()
     conn.close()
     return jsonify(dict(row))
-
-# --- НОВЫЕ НАСТРОЙКИ ---
-@app.route('/api/change_username', methods=['POST'])
-def change_username():
-    data = request.json
-    old_name = data['old_username']
-    new_name = data['new_username']
-    
-    conn = get_db()
-    c = conn.cursor()
-    try:
-        c.execute("UPDATE users SET username=?, nickname=? WHERE username=?", (new_name, new_name, old_name))
-        conn.commit()
-        return jsonify({"success": True})
-    except sqlite3.IntegrityError:
-        return jsonify({"success": False, "message": "Этот ник уже занят"})
-    finally:
-        conn.close()
-
-@app.route('/api/delete_account', methods=['POST'])
-def delete_account():
-    data = request.json
-    username = data['username']
-    conn = get_db()
-    c = conn.cursor()
-    c.execute("DELETE FROM users WHERE username=?", (username,))
-    c.execute("DELETE FROM messages WHERE sender=? OR receiver=?", (username, username))
-    conn.commit()
-    conn.close()
-    return jsonify({"success": True})
 
 @app.route('/api/admin_action', methods=['POST'])
 def admin_action():
