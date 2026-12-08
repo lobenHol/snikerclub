@@ -3,25 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Minecraft CLUB - Новый Год</title>
+    <title>Snikerclub.Мессенджер</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap');
-        body { 
-            background: #0f0f13 radial-gradient(circle at top, #1a1a2e, #0f0f13); 
-            color: #fff; font-family: 'Montserrat', sans-serif; margin: 0; padding: 20px; 
-            display: flex; flex-direction: column; align-items: center; min-height: 100vh; 
-            overflow-x: hidden; position: relative; 
-        }
+        body { background: #0a0a14 radial-gradient(circle at 50% 50%, #050510 0%, #000 100%); color: #fff; font-family: 'Montserrat', sans-serif; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
         
         @keyframes rainbow { 0% {color: #ff0000;} 20% {color: #ffff00;} 40% {color: #00ff00;} 60% {color: #00ffff;} 80% {color: #0000ff;} 100% {color: #ff0000;} }
         .rainbow-text { animation: rainbow 2s infinite linear; font-weight: 800; text-shadow: 0 0 15px rgba(255,255,255,0.8); }
 
-        /* Снег */
         #snow-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; overflow: hidden; }
         .snowflake { position: absolute; top: -10px; background: #fff; border-radius: 50%; animation: fall linear infinite; filter: blur(1px); box-shadow: 0 0 5px #fff; }
         @keyframes fall { 0% { transform: translateY(0) translateX(0); } 50% { transform: translateY(50vh) translateX(50px); } 100% { transform: translateY(100vh) translateX(0); } }
 
-        /* Гирлянда */
         .garland { position: fixed; top: 0; left: 0; width: 100%; height: 40px; z-index: 10; display: flex; justify-content: space-around; pointer-events: none; }
         .bulb { width: 15px; height: 15px; border-radius: 50%; margin-top: 25px; animation: blink 2s infinite alternate; }
         .bulb.red { background: #ff4b4b; box-shadow: 0 0 10px #ff4b4b; animation-delay: 0s; }
@@ -37,14 +30,14 @@
         #login-screen h1 { color: #00ffff; font-size: 40px; margin-bottom: 20px; text-shadow: 0 0 20px #00ffff; }
         #login-screen input { padding: 15px; font-size: 20px; width: 300px; border-radius: 10px; border: 2px solid #00ffff; background: #111; color: #fff; text-align: center; margin-bottom: 10px; }
         
-        h1 { background: linear-gradient(90deg, #ff00ff, #00ffff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; font-size: 36px; margin-bottom: 10px; text-align: center; text-shadow: 0 0 20px #ff00ff; margin-top: 40px; }
+        h1 { background: linear-gradient(90deg, #00ffff, #0088ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; font-size: 36px; margin-bottom: 10px; text-align: center; text-shadow: 0 0 20px #00ffff; margin-top: 40px; }
         .container { width: 100%; max-width: 1000px; z-index: 1; }
-        .balance-card { text-align: center; font-size: 28px; font-weight: 600; background: rgba(30, 30, 40, 0.8); backdrop-filter: blur(10px); padding: 15px; border-radius: 15px; border: 2px solid #00ffff; margin-bottom: 20px; color: #fff; box-shadow: 0 0 20px #00ffff; }
+        .balance-card { text-align: center; font-size: 28px; font-weight: 600; background: rgba(10, 10, 30, 0.8); backdrop-filter: blur(10px); padding: 15px; border-radius: 15px; border: 2px solid #00ffff; margin-bottom: 20px; color: #fff; box-shadow: 0 0 20px #00ffff; }
         
         .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; justify-content: center; }
         .tab-btn { background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(10px); border: 1px solid #555; padding: 12px 20px; color: #fff; cursor: pointer; font-weight: 600; transition: all 0.3s ease; border-radius: 10px; }
         .tab-btn.active { background: #00ffff; color: #000; border: none; box-shadow: 0 0 20px #00ffff; }
-        .tab-content { display: none; background: rgba(10, 10, 20, 0.9); border: 1px solid #333; padding: 25px; border-radius: 15px; }
+        .tab-content { display: none; background: rgba(10, 10, 30, 0.9); border: 1px solid #333; padding: 25px; border-radius: 15px; }
         .tab-content.active { display: block; animation: fadeIn 0.4s; }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
@@ -65,25 +58,25 @@
         .verified-badge { display: inline-block; width: 20px; height: 20px; background: #00ffff; border-radius: 50%; text-align: center; line-height: 20px; font-size: 12px; color: #000; margin-left: 5px; font-weight: bold; }
         .glow-effect { box-shadow: 0 0 20px var(--glow); border: 2px solid var(--glow) !important; }
 
-        .chat-layout { display: flex; gap: 20px; height: 500px; }
-        .chat-list { flex: 1; background: #050510; border-radius: 10px; padding: 10px; border: 1px solid #333; overflow-y: auto; }
-        .chat-item { padding: 15px; cursor: pointer; border-bottom: 1px solid #222; transition: 0.2s; }
-        .chat-item:hover { background: rgba(0, 255, 255, 0.1); }
-        .chat-item.active { background: rgba(0, 255, 255, 0.2); border-left: 4px solid #00ffff; }
-        .chat-window { flex: 2; background: #050510; border-radius: 10px; display: flex; flex-direction: column; border: 1px solid #333; }
-        .chat-header { padding: 15px; background: #111; border-bottom: 1px solid #333; font-weight: bold; color: #00ffff; }
-        .chat-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; }
-        .msg { max-width: 80%; padding: 10px 15px; border-radius: 15px; margin-bottom: 10px; font-size: 14px; line-height: 1.4; }
+        .messenger-layout { display: flex; gap: 20px; height: 600px; }
+        .contacts-list { flex: 1; background: #0a0a14; border-radius: 10px; padding: 10px; border: 1px solid #333; overflow-y: auto; }
+        .contact-item { display: flex; align-items: center; gap: 15px; padding: 15px; cursor: pointer; border-bottom: 1px solid #222; transition: 0.2s; border-radius: 10px; }
+        .contact-item:hover { background: rgba(0, 255, 255, 0.1); }
+        .contact-item.active { background: rgba(0, 255, 255, 0.2); border-left: 4px solid #00ffff; }
+        .contact-avatar { font-size: 30px; background: #111; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid #00ffff; }
+        
+        .messenger-window { flex: 2; background: #0a0a14; border-radius: 10px; display: flex; flex-direction: column; border: 1px solid #333; overflow: hidden; }
+        .messenger-header { padding: 15px; background: #111; border-bottom: 1px solid #333; font-weight: bold; color: #00ffff; display: flex; align-items: center; gap: 15px; }
+        .messenger-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; }
+        .msg { max-width: 80%; padding: 10px 15px; border-radius: 15px; margin-bottom: 10px; font-size: 14px; line-height: 1.4; position: relative; word-wrap: break-word; }
         .msg.user { background: linear-gradient(90deg, #00ffff, #0088ff); color: #000; align-self: flex-end; border-bottom-right-radius: 2px; }
         .msg.bot { background: rgba(255, 255, 255, 0.1); color: #fff; align-self: flex-start; border-bottom-left-radius: 2px; }
-        .chat-input-area { display: flex; padding: 10px; background: #111; border-top: 1px solid #333; }
-        .chat-input-area input { flex: 1; margin: 0 10px 0 0; }
-        .chat-input-area button { margin: 0; }
+        .msg-time { font-size: 10px; color: rgba(0,0,0,0.5); margin-top: 5px; text-align: right; }
+        .msg.bot .msg-time { color: rgba(255,255,255,0.5); }
 
-        .miner-grid { display: grid; grid-template-columns: repeat(5, 65px); gap: 8px; justify-content: center; margin: 20px 0; }
-        .miner-cell { width: 65px; height: 65px; background: #111; border: 1px solid #444; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 26px; border-radius: 10px; }
-        .miner-cell:hover { background: #222; }
-        .wheel { width: 280px; height: 280px; border-radius: 50%; border: 5px solid #00ffff; transition: transform 4s cubic-bezier(0.2, 1, 0.3, 1); background: conic-gradient(#00ffff 0deg 36deg, #0088ff 36deg 72deg, #0044ff 72deg 108deg, #0000ff 108deg 144deg, #4400ff 144deg 180deg, #8800ff 180deg 216deg, #cc00ff 216deg 252deg, #ff00ff 252deg 288deg, #ff0088 288deg 324deg, #ffffff 324deg 360deg); }
+        .messenger-input { display: flex; padding: 10px; background: #111; border-top: 1px solid #333; }
+        .messenger-input input { flex: 1; margin: 0 10px 0 0; }
+        .messenger-input button { margin: 0; }
 
         .admin-table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
         .admin-table th, .admin-table td { border: 1px solid #333; padding: 10px; text-align: left; }
@@ -112,7 +105,7 @@
     </div>
 
     <div id="login-screen">
-        <h1>Вход в Minecraft CLUB</h1>
+        <h1>Вход в Snikerclub</h1>
         <input type="text" id="login-username" placeholder="Ваш Ник">
         <input type="password" id="login-password" placeholder="Ваш Пароль">
         <button onclick="loginUser()" style="margin-top: 20px; padding: 15px 40px; font-size: 18px;">Войти / Зарегистрироваться</button>
@@ -138,12 +131,13 @@
     </div>
     <audio id="buy-sound" src="https://actions.google.com/sounds/v1/cartoon/magic_chime.ogg"></audio>
 
-    <h1>MINECRAFT CLUB</h1>
+    <h1>Snikerclub.Мессенджер</h1>
     <div class="container">
         <div class="balance-card">Баланс: <span id="balance-value">0</span> ₽</div>
 
         <div class="tabs">
             <button class="tab-btn active" onclick="openTab('profile')">👤 Профиль</button>
+            <button class="tab-btn" onclick="openTab('messenger')">📩 Мессенджер</button>
             <button class="tab-btn" onclick="openTab('chats')">💬 Чаты</button>
             <button class="tab-btn" onclick="openTab('cases')">🎁 Кейсы</button>
             <button class="tab-btn" onclick="openTab('miner')">💣 Минер</button>
@@ -212,6 +206,23 @@
                     <div class="card" onclick="buyPrivilege('Профи', 45)"><h4>Профи</h4><p>Свой канал</p><strong>45 ₽</strong></div>
                     <div class="card" onclick="buyPrivilege('Бог', 50)"><h4>Бог</h4><p>Приоритет</p><strong>50 ₽</strong></div>
                     <div class="card" onclick="buyPrivilege('Цезарь', 65)"><h4>Цезарь</h4><p>Максимум</p><strong>65 ₽</strong></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="messenger" class="tab-content">
+            <div class="messenger-layout">
+                <div class="contacts-list" id="contacts-list"></div>
+                <div class="messenger-window">
+                    <div class="messenger-header" id="messenger-header">
+                        <span style="font-size: 24px;" id="chat-with-avatar">👤</span>
+                        <span id="chat-with-name">Выберите чат</span>
+                    </div>
+                    <div class="messenger-messages" id="messenger-messages"></div>
+                    <div class="messenger-input">
+                        <input type="text" id="messenger-input-field" placeholder="Написать..." onkeypress="if(event.key === 'Enter') sendMessengerMessage()">
+                        <button onclick="sendMessengerMessage()">Отправить</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -345,13 +356,16 @@
     </div>
 
     <audio id="alarm-sound" src="https://actions.google.com/sounds/v1/alarms/digital_watch_alarm_long.ogg" loop></audio>
-
+    <audio id="msg-sound" src="https://actions.google.com/sounds/v1/cartoon/pop.ogg"></audio>
     <script>
         let username = localStorage.getItem('sniker_username');
         let balance = 0; let timeLeft = 0; let timerInterval; let myProfile = {};
         let currentChat = 'admin';
+        let currentMessengerChat = null;
         let chatRefreshInterval;
+        let lastMsgCount = 0;
 
+        // Снег
         const snowContainer = document.getElementById('snow-container');
         setInterval(() => {
             const flake = document.createElement('div');
@@ -401,10 +415,12 @@
             document.getElementById(tabId).classList.add('active'); 
             if(event) event.target.classList.add('active');
             
-            if (tabId === 'chats') {
-                openChat('admin');
+            if (tabId === 'messenger') {
+                loadMessengerContacts();
                 if (chatRefreshInterval) clearInterval(chatRefreshInterval);
-                chatRefreshInterval = setInterval(loadMessages, 2000);
+                chatRefreshInterval = setInterval(loadMessengerMessages, 2000);
+            } else if (tabId === 'chats') {
+                openChat('admin');
             } else {
                 if (chatRefreshInterval) clearInterval(chatRefreshInterval);
             }
@@ -516,6 +532,119 @@
             document.getElementById('buy-sound').play();
             setTimeout(() => { envelope.style.display = 'none'; letter.style.display = 'block'; }, 1500);
             setTimeout(() => { effect.style.display = 'none'; }, 4500);
+        }
+
+        // МЕССЕНДЖЕР
+        function loadMessengerContacts() {
+            fetch('/api/messenger_users').then(res => res.json()).then(users => {
+                const list = document.getElementById('contacts-list'); list.innerHTML = '';
+                users.forEach(u => {
+                    if(u.username === username) return;
+                    const div = document.createElement('div');
+                    div.classList.add('contact-item');
+                    if (currentMessengerChat === u.username) div.classList.add('active');
+                    div.innerHTML = `<div class="contact-avatar">${u.avatar}</div>
+                                     <div>
+                                         <b>${u.nickname}</b> ${u.is_verified ? '<span class="verified-badge">✓</span>' : ''}<br>
+                                         <small style="color: #888;">${u.role}</small>
+                                     </div>`;
+                    div.onclick = () => openMessengerChat(u.username, u.nickname, u.avatar);
+                    list.appendChild(div);
+                });
+            });
+        }
+
+        function openMessengerChat(contactUser, contactNick, contactAvatar) {
+            currentMessengerChat = contactUser;
+            document.getElementById('chat-with-name').innerText = contactNick;
+            document.getElementById('chat-with-avatar').innerText = contactAvatar;
+            loadMessengerMessages();
+        }
+
+        function loadMessengerMessages() {
+            if (!currentMessengerChat) return;
+            fetch('/api/get_messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user: username, contact: currentMessengerChat }) })
+            .then(res => res.json()).then(msgs => {
+                const box = document.getElementById('messenger-messages');
+                const isScrolledToBottom = box.scrollHeight - box.scrollTop === box.clientHeight;
+                
+                box.innerHTML = '';
+                msgs.forEach(m => { 
+                    const isMe = m.sender === username;
+                    box.innerHTML += `<div class="msg ${isMe ? 'user' : 'bot'}">${m.text}<div class="msg-time">${m.date}</div></div>`; 
+                });
+                
+                if (msgs.length > lastMsgCount && lastMsgCount > 0) {
+                    const lastMsg = msgs[msgs.length - 1];
+                    if (lastMsg.sender !== username) document.getElementById('msg-sound').play();
+                }
+                lastMsgCount = msgs.length;
+
+                if (isScrolledToBottom || msgs.length > 0) box.scrollTop = box.scrollHeight;
+            });
+        }
+
+        function sendMessengerMessage() {
+            const input = document.getElementById('messenger-input-field');
+            const text = input.value.trim();
+            if (!text || !currentMessengerChat) return;
+            
+            fetch('/api/send_message', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sender: username, receiver: currentMessengerChat, text: text }) })
+            .then(() => {
+                input.value = '';
+                loadMessengerMessages();
+            });
+        }
+
+        // СТАРЫЙ ЧАТ
+        function openChat(contact) {
+            currentChat = contact;
+            document.getElementById('chat-header-name').innerText = contact === 'admin' ? '👑 Администратор' : '🤖 ИИ Поддержка';
+            loadMessages();
+        }
+
+        function loadMessages() {
+            if (!currentChat) return;
+            fetch('/api/get_messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user: username, contact: currentChat }) })
+            .then(res => res.json()).then(msgs => {
+                const box = document.getElementById('chat-messages'); 
+                const isScrolledToBottom = box.scrollHeight - box.scrollTop === box.clientHeight;
+                
+                box.innerHTML = '';
+                msgs.forEach(m => { 
+                    const isMe = m.sender === username;
+                    box.innerHTML += `<div class="msg ${isMe ? 'user' : 'bot'}">${m.text}</div>`; 
+                });
+                
+                if (isScrolledToBottom || msgs.length > 0) box.scrollTop = box.scrollHeight;
+            });
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('message-input'); 
+            const text = input.value.trim(); 
+            if (!text) return;
+            
+            const box = document.getElementById('chat-messages'); 
+            box.innerHTML += `<div class="msg user">${text}</div>`; 
+            input.value = ''; 
+            box.scrollTop = box.scrollHeight;
+
+            fetch('/api/send_message', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sender: username, receiver: currentChat, text: text }) });
+
+            if (currentChat === 'support') {
+                let reply = "Я ИИ-ассистент. Спросите про 'Минер', 'Привилегии' или 'Баланс'.";
+                if (text.toLowerCase().includes('минер')) reply = "В Минере можно ставить от 5 до 1 000 000 ₽. Ищите алмазы!";
+                if (text.toLowerCase().includes('баланс')) reply = "Пополнить баланс можно через Админа.";
+                if (text.toLowerCase().includes('привилегия')) reply = "Привилегии дают цветной ник и каналы.";
+                
+                setTimeout(() => {
+                    fetch('/api/send_message', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sender: 'support', receiver: username, text: reply }) })
+                    .then(() => loadMessages());
+                }, 1000);
+            } else {
+                loadMessages();
+            }
         }
 
         // --- АДМИНКА ---
@@ -640,57 +769,6 @@
         function logout() {
             localStorage.removeItem('sniker_username');
             location.reload();
-        }
-
-        // ЧАТ
-        function openChat(contact) {
-            currentChat = contact;
-            document.getElementById('chat-header-name').innerText = contact === 'admin' ? '👑 Администратор' : '🤖 ИИ Поддержка';
-            loadMessages();
-        }
-
-        function loadMessages() {
-            if (!currentChat) return;
-            fetch('/api/get_messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user: username, contact: currentChat }) })
-            .then(res => res.json()).then(msgs => {
-                const box = document.getElementById('chat-messages'); 
-                const isScrolledToBottom = box.scrollHeight - box.scrollTop === box.clientHeight;
-                
-                box.innerHTML = '';
-                msgs.forEach(m => { 
-                    const isMe = m.sender === username;
-                    box.innerHTML += `<div class="msg ${isMe ? 'user' : 'bot'}">${m.text}</div>`; 
-                });
-                
-                if (isScrolledToBottom || msgs.length > 0) box.scrollTop = box.scrollHeight;
-            });
-        }
-
-        function sendMessage() {
-            const input = document.getElementById('message-input'); 
-            const text = input.value.trim(); 
-            if (!text) return;
-            
-            const box = document.getElementById('chat-messages'); 
-            box.innerHTML += `<div class="msg user">${text}</div>`; 
-            input.value = ''; 
-            box.scrollTop = box.scrollHeight;
-
-            fetch('/api/send_message', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sender: username, receiver: currentChat, text: text }) });
-
-            if (currentChat === 'support') {
-                let reply = "Я ИИ-ассистент. Спросите про 'Минер', 'Привилегии' или 'Баланс'.";
-                if (text.toLowerCase().includes('минер')) reply = "В Минере можно ставить от 5 до 1 000 000 ₽. Ищите алмазы!";
-                if (text.toLowerCase().includes('баланс')) reply = "Пополнить баланс можно через Админа.";
-                if (text.toLowerCase().includes('привилегия')) reply = "Привилегии дают цветной ник и каналы.";
-                
-                setTimeout(() => {
-                    fetch('/api/send_message', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sender: 'support', receiver: username, text: reply }) })
-                    .then(() => loadMessages());
-                }, 1000);
-            } else {
-                loadMessages();
-            }
         }
 
         // КЕЙСЫ, МИНЕР, КОЛЕСО
