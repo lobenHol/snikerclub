@@ -9,7 +9,6 @@ app = Flask(__name__)
 ADMIN_LOGIN = "sterti"
 ADMIN_PASSWORD = "123678-=/" 
 
-# Защита от спама
 request_counts = defaultdict(list)
 def is_rate_limited(ip):
     now = time.time()
@@ -30,7 +29,6 @@ def get_db():
 def init_db():
     conn = get_db()
     c = conn.cursor()
-    # БАЛАНС 0 ДЛЯ ВСЕХ НОВИЧКОВ
     c.execute('''CREATE TABLE IF NOT EXISTS users (
         id INTEGER PRIMARY KEY, username TEXT UNIQUE, balance INTEGER DEFAULT 0, 
         nickname TEXT DEFAULT 'Игрок', avatar TEXT DEFAULT '🐱', bio TEXT DEFAULT 'Пусто', 
@@ -42,7 +40,6 @@ def init_db():
     c.execute('''CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, sender TEXT, receiver TEXT, text TEXT, date TEXT)''')
     c.execute('''CREATE TABLE IF NOT EXISTS channels (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, owner TEXT, description TEXT, posts TEXT DEFAULT '', subscribers INTEGER DEFAULT 0)''')
     
-    # ГАРАНТИРОВАННЫЙ АДМИН
     c.execute("INSERT OR IGNORE INTO users (username, balance, nickname, role, nick_color, phone) VALUES ('admin', 999999, 'Создатель', 'admin', 'rainbow', '+000 000 000')")
     conn.commit()
     conn.close()
