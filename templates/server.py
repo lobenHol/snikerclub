@@ -9,12 +9,11 @@ app = Flask(__name__)
 ADMIN_LOGIN = "sterti"
 ADMIN_PASSWORD = "123678-=/" 
 
-# Защита от спама (простой лимит запросов)
 request_counts = defaultdict(list)
 def is_rate_limited(ip):
     now = time.time()
     request_counts[ip] = [t for t in request_counts[ip] if now - t < 1]
-    if len(request_counts[ip]) > 10: # Максимум 10 запросов в секунду
+    if len(request_counts[ip]) > 10:
         return True
     request_counts[ip].append(now)
     return False
@@ -33,7 +32,7 @@ def init_db():
     conn = get_db()
     c = conn.cursor()
     c.execute('''CREATE TABLE IF NOT EXISTS users (
-        id INTEGER PRIMARY KEY, username TEXT UNIQUE, balance INTEGER DEFAULT 1000, 
+        id INTEGER PRIMARY KEY, username TEXT UNIQUE, balance INTEGER DEFAULT 0, 
         nickname TEXT DEFAULT 'Игрок', avatar TEXT DEFAULT '🐱', bio TEXT DEFAULT 'Пусто', 
         role TEXT DEFAULT 'user', bg_image TEXT DEFAULT '', nick_color TEXT DEFAULT '#ffffff',
         phone TEXT DEFAULT '', privilege TEXT DEFAULT 'Нет', channels TEXT DEFAULT '', 
@@ -43,7 +42,7 @@ def init_db():
     c.execute('''CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, sender TEXT, receiver TEXT, text TEXT, date TEXT)''')
     c.execute('''CREATE TABLE IF NOT EXISTS channels (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, owner TEXT, description TEXT, posts TEXT DEFAULT '', subscribers INTEGER DEFAULT 0)''')
     
-    # ГАРАНТИРОВАННОЕ СОЗДАНИЕ АДМИНА
+    # СОЗДАЕМ АДМИНА (только если его нет)
     c.execute("SELECT * FROM users WHERE username='admin'")
     if not c.fetchone():
         c.execute("INSERT INTO users (username, balance, nickname, role, nick_color, phone) VALUES ('admin', 999999, 'Создатель', 'admin', 'rainbow', '+000 000 000')")
@@ -70,13 +69,26 @@ def get_balance(username):
     c = conn.cursor()
     c.execute("SELECT * FROM users WHERE username=?", (username,))
     row = c.fetchone()
+    
     if not row:
-        c.execute("INSERT INTO users (username) VALUES (?)", (username,))
+        # НОВЫЙ ИГРОК - 0 БАЛАНСА
+        c.execute("INSERT INTO users (username, balance, nickname) VALUES (?, 0, ?)", (username, username))
         conn.commit()
         c.execute("SELECT * FROM users WHERE username=?", (username,))
         row = c.fetchone()
+        
+    user_data = dict(row)
+    if user_data['role'] == 'admin' and not user_data['phone']:
+        user_data['phone'] = '+000 000 000'
+        c.execute("UPDATE users SET phone=? WHERE username=?", (user_data['phone'], username))
+        conn.commit()
+    elif user_data['role'] == 'zam' and not user_data['phone']:
+        user_data['phone'] = '+000 00'
+        c.execute("UPDATE users SET phone=? WHERE username=?", (user_data['phone'], username))
+        conn.commit()
+
     conn.close()
-    return jsonify(dict(row))
+    return jsonify(user_data)
 
 @app.route('/api/update_profile', methods=['POST'])
 def update_profile():
@@ -85,16 +97,6 @@ def update_profile():
     c = conn.cursor()
     c.execute("UPDATE users SET nickname=?, avatar=?, bio=?, bg_image=?, nick_color=?, channels=? WHERE username=?", 
               (data['nickname'], data['avatar'], data['bio'], data['bg_image'], data['nick_color'], data['channels'], data['username']))
-    conn.commit()
-    conn.close()
-    return jsonify({"success": True})
-
-@app.route('/api/pause_time', methods=['POST'])
-def pause_time():
-    data = request.json
-    conn = get_db()
-    c = conn.cursor()
-    c.execute("UPDATE users SET time_paused=? WHERE username=?", (data['paused'], data['username']))
     conn.commit()
     conn.close()
     return jsonify({"success": True})
@@ -129,7 +131,6 @@ def create_channel():
         return jsonify({"success": False, "message": "Только Админ или Зам!"})
     c.execute("INSERT INTO channels (name, owner, description) VALUES (?, ?, ?)", (data['name'], data['owner'], data['desc']))
     
-    # Добавляем канал в профиль создателя
     c.execute("SELECT channels FROM users WHERE username=?", (data['owner'],))
     current_channels = c.fetchone()['channels'] or ""
     new_channels = current_channels + f", {data['name']}"
@@ -283,6 +284,18 @@ def casino():
     conn.commit()
     conn.close()
     return jsonify({"success": True, "new_balance": new_balance})
+
+@app.route('/api/give_phone', methods=['POST'])
+def give_phone():
+    data = request.json
+    username = data['username']
+    phone = "+1488 888 888"
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("UPDATE users SET phone=? WHERE username=?", (phone, username))
+    conn.commit()
+    conn.close()
+    return jsonify({"success": True, "phone": phone})
 
 if __name__ == '__main__':
     app.run(debug=True, port=5000)
