@@ -30,17 +30,19 @@ def init_db():
     conn = get_db()
     c = conn.cursor()
     c.execute('''CREATE TABLE IF NOT EXISTS users (
-        id INTEGER PRIMARY KEY, username TEXT UNIQUE, balance INTEGER DEFAULT 0, 
+        id INTEGER PRIMARY KEY, username TEXT UNIQUE, password TEXT, balance INTEGER DEFAULT 0, 
         nickname TEXT DEFAULT 'Игрок', avatar TEXT DEFAULT '🐱', bio TEXT DEFAULT 'Пусто', 
         role TEXT DEFAULT 'user', bg_image TEXT DEFAULT '', nick_color TEXT DEFAULT '#ffffff',
         phone TEXT DEFAULT '', privilege TEXT DEFAULT 'Нет', channels TEXT DEFAULT '', 
-        is_banned INTEGER DEFAULT 0, time_left INTEGER DEFAULT 0, is_paused INTEGER DEFAULT 0
+        is_banned INTEGER DEFAULT 0, time_left INTEGER DEFAULT 0, is_paused INTEGER DEFAULT 0,
+        is_verified INTEGER DEFAULT 0, glow_color TEXT DEFAULT '#00ffff',
+        stake_balance INTEGER DEFAULT 0
     )''')
     c.execute('''CREATE TABLE IF NOT EXISTS transactions (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT, description TEXT, amount INTEGER, date TEXT)''')
     c.execute('''CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, sender TEXT, receiver TEXT, text TEXT, date TEXT)''')
-    c.execute('''CREATE TABLE IF NOT EXISTS channels (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, owner TEXT, description TEXT, posts TEXT DEFAULT '', subscribers INTEGER DEFAULT 0)''')
     
-    c.execute("INSERT OR IGNORE INTO users (username, balance, nickname, role, nick_color, phone) VALUES ('admin', 999999, 'Создатель', 'admin', 'rainbow', '+000 000 000')")
+    # СОЗДАЕМ АДМИНА С ПАРОЛЕМ (admin / admin123)
+    c.execute("INSERT OR IGNORE INTO users (username, password, balance, nickname, role, nick_color, phone, is_verified, glow_color) VALUES ('admin', 'admin123', 999999, 'Создатель', 'admin', 'rainbow', '+000 000 000', 1, 'rainbow')")
     conn.commit()
     conn.close()
 
@@ -49,6 +51,41 @@ init_db()
 @app.route('/')
 def index():
     return render_template('index.html')
+
+@app.route('/api/register', methods=['POST'])
+def register():
+    data = request.json
+    user = data['username']
+    pwd = data['password']
+    
+    if user.lower() in ['admin', 'sterti']: return jsonify({"success": False, "message": "Это имя занято!"})
+    
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("SELECT * FROM users WHERE username=?", (user,))
+    if c.fetchone():
+        conn.close()
+        return jsonify({"success": False, "message": "Этот ник уже занят!"})
+        
+    c.execute("INSERT INTO users (username, password, nickname) VALUES (?, ?, ?)", (user, pwd, user))
+    conn.commit()
+    conn.close()
+    return jsonify({"success": True})
+
+@app.route('/api/login', methods=['POST'])
+def login():
+    data = request.json
+    user = data['username']
+    pwd = data['password']
+    
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("SELECT * FROM users WHERE username=? AND password=?", (user, pwd))
+    row = c.fetchone()
+    conn.close()
+    
+    if row: return jsonify({"success": True, "user": dict(row)})
+    return jsonify({"success": False, "message": "Неверный ник или пароль!"})
 
 @app.route('/api/admin_login', methods=['POST'])
 def admin_login():
@@ -63,14 +100,6 @@ def get_balance(username):
     c = conn.cursor()
     c.execute("SELECT * FROM users WHERE username=?", (username,))
     row = c.fetchone()
-    
-    if not row:
-        if username.lower() == 'admin': return jsonify({"error": "Это имя занято!"}), 403
-        c.execute("INSERT INTO users (username, balance, nickname) VALUES (?, 0, ?)", (username, username))
-        conn.commit()
-        c.execute("SELECT * FROM users WHERE username=?", (username,))
-        row = c.fetchone()
-        
     conn.close()
     return jsonify(dict(row))
 
@@ -87,8 +116,13 @@ def admin_action():
     elif action == 'pause': c.execute("UPDATE users SET is_paused=1 WHERE username=?", (target,))
     elif action == 'resume': c.execute("UPDATE users SET is_paused=0 WHERE username=?", (target,))
     elif action == 'add_time': c.execute("UPDATE users SET time_left = time_left + ? WHERE username=?", (amount, target))
-    elif action == 'remove_time': c.execute("UPDATE users SET time_left = MAX(0, time_left - ?) WHERE username=?", (amount, target))
     elif action == 'set_phone': c.execute("UPDATE users SET phone=? WHERE username=?", (data['phone'], target))
+    elif action == 'set_verify': c.execute("UPDATE users SET is_verified=? WHERE username=?", (amount, target))
+    elif action == 'reset_balance': c.execute("UPDATE users SET balance=0 WHERE username=?", (target,))
+    elif action == 'set_glow': c.execute("UPDATE users SET glow_color=? WHERE username=?", (data['glow'], target))
+    elif action == 'set_stake': c.execute("UPDATE users SET stake_balance=? WHERE username=?", (amount, target))
+    elif action == 'give_role': c.execute("UPDATE users SET role=? WHERE username=?", (data['role'], target))
+    
     conn.commit()
     conn.close()
     return jsonify({"success": True})
@@ -134,6 +168,22 @@ def buy_privilege():
         now = datetime.datetime.now().strftime("%d.%m.%Y %H:%M")
         c.execute("UPDATE users SET balance=?, privilege=? WHERE username=?", (new_balance, data['privilege'], data['username']))
         c.execute("INSERT INTO transactions (username, description, amount, date) VALUES (?, ?, ?, ?)", (data['username'], f"Привилегия: {data['privilege']}", -data['price'], now))
+        conn.commit()
+        conn.close()
+        return jsonify({"success": True, "new_balance": new_balance})
+    conn.close()
+    return jsonify({"success": False, "message": "Недостаточно средств"})
+
+@app.route('/api/stake_money', methods=['POST'])
+def stake_money():
+    data = request.json
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("SELECT balance FROM users WHERE username=?", (data['username'],))
+    row = c.fetchone()
+    if row['balance'] >= data['amount']:
+        new_balance = row['balance'] - data['amount']
+        c.execute("UPDATE users SET balance=?, stake_balance = stake_balance + ? WHERE username=?", (new_balance, data['amount'], data['username']))
         conn.commit()
         conn.close()
         return jsonify({"success": True, "new_balance": new_balance})
