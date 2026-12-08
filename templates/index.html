@@ -854,6 +854,25 @@
             }
             colorList.appendChild(el);
         });
-    </script>
+    </script>         // ТА САМАЯ ФУНКЦИЯ, КОТОРАЯ ОТВЕЧАЕТ ЗА ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК
+        function openTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active'); 
+            if(event) event.target.classList.add('active');
+            
+            if (tabId === 'messenger') {
+                loadMessengerContacts(); // ЗАГРУЖАЕМ КОНТАКТЫ
+                if (chatRefreshInterval) clearInterval(chatRefreshInterval);
+                chatRefreshInterval = setInterval(loadMessengerMessages, 2000);
+            } else if (tabId === 'chats') {
+                openChat('admin');
+            } else {
+                if (chatRefreshInterval) clearInterval(chatRefreshInterval);
+            }
+        }
+
+        // Заглушка для истории (чтобы не было ошибки)
+        function loadHistory() {}
 </body>
 </html>
