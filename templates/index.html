@@ -283,7 +283,7 @@
             </div>
         </div>
 
-        <!-- НОВАЯ ВКЛАДКА НАСТРОЙКИ -->
+        <!-- НАСТРОЙКИ -->
         <div id="settings" class="tab-content">
             <h3>⚙️ Настройки аккаунта</h3>
             <div class="panel">
@@ -335,6 +335,23 @@
 
         if (username) { document.getElementById('login-screen').style.display = 'none'; updateBalance(); }
         else { document.getElementById('login-screen').style.display = 'flex'; }
+
+        // ТА САМАЯ ФУНКЦИЯ
+        function openTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active'); 
+            if(event) event.target.classList.add('active');
+            
+            if (tabId === 'admin' && !adminLoggedIn) {
+                document.getElementById('admin-login-form').style.display = 'block';
+                document.getElementById('admin-panel-content').style.display = 'none';
+            }
+            if (tabId === 'profile') loadHistory();
+            if (tabId === 'chats') {
+                openChat('admin');
+            }
+        }
 
         function loginUser() {
             const input = document.getElementById('login-username').value.trim();
@@ -539,7 +556,7 @@
             .then(() => { alert('Свечение установлено!'); });
         }
 
-        // --- НОВЫЕ НАСТРОЙКИ ---
+        // --- НАСТРОЙКИ ---
         function changeUsername() {
             const newName = document.getElementById('new-username').value.trim();
             if (!newName) return alert("Введите новый ник!");
