@@ -166,7 +166,6 @@
                 </div>
             </div>
 
-            <!-- ВОЗВРАЩАЕМ ПРИВИЛЕГИИ -->
             <div class="panel">
                 <h3>Купить Привилегию</h3>
                 <div class="tariffs">
@@ -250,13 +249,13 @@
     </div>
 
     <audio id="alarm-sound" src="https://actions.google.com/sounds/v1/alarms/digital_watch_alarm_long.ogg" loop></audio>
-
     <script>
         let username = localStorage.getItem('sniker_username');
         let balance = 0; let timeLeft = 0; let timerInterval; let myProfile = {};
         let adminLoggedIn = false;
         let currentChat = 'admin';
 
+        // Снег
         const snowContainer = document.getElementById('snow-container');
         setInterval(() => {
             const flake = document.createElement('div');
@@ -269,6 +268,7 @@
             snowContainer.appendChild(flake); setTimeout(() => { flake.remove(); }, 6000);
         }, 50);
 
+        // Вход
         if (username) { document.getElementById('login-screen').style.display = 'none'; updateBalance(); }
         else { document.getElementById('login-screen').style.display = 'flex'; }
 
@@ -281,6 +281,7 @@
             updateBalance();
         }
 
+        // Обновление профиля и баланса
         function updateBalance() {
             if (!username) return;
             fetch('/api/balance/' + username).then(res => res.json()).then(data => {
@@ -298,9 +299,18 @@
                 
                 if(data.avatar) document.getElementById('p-avatar').innerText = data.avatar;
                 if(data.phone) document.getElementById('p-phone').innerText = '📞 ' + data.phone;
+                
+                document.getElementById('edit-nickname').value = data.nickname;
+                document.getElementById('edit-bio').value = data.bio || '';
+                document.getElementById('edit-bg').value = data.bg_image || '';
+                
+                if (data.role === 'admin' || data.role === 'zam') {
+                    document.getElementById('channel-creation-panel').style.display = 'block';
+                }
             });
         }
 
+        // Таймер
         setInterval(() => {
             if (username && timeLeft > 0) {
                 fetch('/api/tick_timer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: username }) })
@@ -311,6 +321,175 @@
             }
         }, 1000);
 
+        // Аватарки и Цвета
+        const avatars = ['🐱', '🐶', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '👽', '🤖', '💀', '👻', '🔥', '💎', '👑', '🍀'];
+        let selectedAvatar = '🐱';
+        const avatarList = document.getElementById('avatar-list');
+        avatars.forEach(av => {
+            const el = document.createElement('div');
+            el.style.cssText = 'font-size:30px; cursor:pointer; padding:5px; border-radius:10px;';
+            el.innerText = av;
+            el.onclick = () => { selectedAvatar = av; };
+            avatarList.appendChild(el);
+        });
+
+        const colors = ['#ffffff', '#ff4b4b', '#4bff4b', '#4b4bff', '#ffff4b', '#ff4bff', '#00ffff', '#ffaa00', 'rainbow'];
+        let selectedColor = '#ffffff';
+        const colorList = document.getElementById('color-list');
+        colors.forEach(col => {
+            const el = document.createElement('div');
+            el.style.cssText = `width:30px; height:30px; border-radius:50%; cursor:pointer; border:2px solid #fff;`;
+            if (col === 'rainbow') {
+                el.style.background = 'linear-gradient(45deg, red, orange, yellow, green, blue, indigo, violet)';
+                el.onclick = () => {
+                    if (myProfile.role !== 'admin' && myProfile.role !== 'zam') return alert("Радужный цвет только для Админа и Зама!");
+                    selectedColor = 'rainbow';
+                };
+            } else {
+                el.style.background = col;
+                el.onclick = () => {
+                    if (myProfile.role === 'user') return alert("Смена цвета доступна только с привилегией!");
+                    selectedColor = col;
+                };
+            }
+            colorList.appendChild(el);
+        });
+
+        // Функции покупки
+        function showPurchaseEffect(text) {
+            const effect = document.getElementById('purchase-effect');
+            const envelope = document.getElementById('envelope');
+            const letter = document.getElementById('letter');
+            const papersContainer = document.getElementById('papers-container');
+            effect.style.display = 'flex';
+            envelope.style.display = 'block';
+            letter.style.display = 'none';
+            papersContainer.innerHTML = '';
+            for(let i=0; i<20; i++) {
+                const paper = document.createElement('div');
+                paper.classList.add('paper');
+                paper.innerText = Math.random() > 0.5 ? '📄' : '🌈🐱';
+                paper.style.left = Math.random() * 100 + 'vw';
+                paper.style.animationDelay = Math.random() * 1.5 + 's';
+                papersContainer.appendChild(paper);
+            }
+            document.getElementById('buy-sound').play();
+            setTimeout(() => { envelope.style.display = 'none'; letter.style.display = 'block'; }, 1500);
+            setTimeout(() => { effect.style.display = 'none'; }, 4500);
+        }
+
+        function calculatePrice() { const m = document.getElementById('custom-minutes').value; document.getElementById('calc-price').innerText = `Итого: ${(m * 1.2).toFixed(1)} ₽`; }
+        function buyCustomTime() { const m = parseInt(document.getElementById('custom-minutes').value); if(!m) return; buyTime(Math.round(m*1.2), m, `Свое время (${m} мин)`); }
+        
+        function buyTime(price, minutes, desc) {
+            fetch('/api/buy_time', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: username, price: price, minutes: minutes, desc: desc }) })
+            .then(res => res.json()).then(data => { 
+                if(data.success) { showPurchaseEffect(desc); updateBalance(); } 
+                else alert(data.message); 
+            });
+        }
+
+        function buyPrivilege(privName, price) {
+            if (balance < price) return alert("Мало денег!");
+            fetch('/api/buy_privilege', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: username, privilege: privName, price: price })
+            }).then(res => res.json()).then(data => {
+                if(data.success) { showPurchaseEffect(`Привилегия ${privName} куплена!`); updateBalance(); } 
+                else alert(data.message);
+            });
+        }
+
+        // Сохранение профиля
+        function saveProfile() {
+            const nick = document.getElementById('edit-nickname').value;
+            const bio = document.getElementById('edit-bio').value;
+            const bg = document.getElementById('edit-bg').value;
+            fetch('/api/update_profile', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: username, nickname: nick, avatar: selectedAvatar, bio: bio, bg_image: bg, nick_color: selectedColor })
+            }).then(() => { updateBalance(); showPurchaseEffect('Профиль сохранен!'); });
+        }
+
+        // КЕЙСЫ
+        function openCase(price) {
+            if (balance < price) return alert("Мало денег!");
+            if (price === 200 && Math.random() < 0.005) {
+                fetch('/api/admin_action', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ target: username, action: 'set_phone', phone: '+1488 888 888' }) })
+                .then(() => { updateBalance(); showPurchaseEffect("🎉 ДЖЕКПОТ! Вы выбили номер +1488 888 888!"); });
+            }
+            let win = price === 50 ? (Math.random() < 0.05 ? 100 : 25) : (Math.random() < 0.06 ? 169 : 69);
+            fetch('/api/casino', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: username, bet: price, win: win, desc: `Кейс ${price}₽` }) })
+            .then(res => res.json()).then(data => { if(data.success) { updateBalance(); document.getElementById('case-result').innerText = `Выпало: ${win} ₽`; } });
+        }
+
+        // МИНЕР
+        let mines = []; let minerActive = false; let gemsFound = 0; let betMiner = 0;
+        function startMiner() {
+            betMiner = parseInt(document.getElementById('miner-bet').value);
+            if (!betMiner || betMiner < 5 || balance < betMiner) return alert("Ставка от 5 или мало денег!");
+            fetch('/api/casino', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: username, bet: betMiner, win: 0, desc: 'Минер' }) }).then(()=> { updateBalance(); });
+            minerActive = true; gemsFound = 0; mines = [];
+            const grid = document.getElementById('miner-grid'); grid.innerHTML = '';
+            while(mines.length < 5) { let p = Math.floor(Math.random()*25); if(!mines.includes(p)) mines.push(p); }
+            for(let i=0; i<25; i++) {
+                let cell = document.createElement('div'); cell.classList.add('miner-cell');
+                cell.onclick = () => {
+                    if(!minerActive) return;
+                    if(mines.includes(i)) { 
+                        cell.innerText = '💣'; cell.style.background = 'red'; minerActive = false; document.getElementById('miner-cashout').style.display = 'none'; 
+                        document.querySelectorAll('.miner-cell').forEach((c, idx) => { if(mines.includes(idx)) { c.innerText = '💣'; c.style.opacity = '0.5'; } });
+                    } else { 
+                        cell.innerText = '💎'; cell.style.background = 'green'; gemsFound++; 
+                        document.getElementById('miner-cashout').style.display = 'inline'; document.getElementById('miner-cashout').innerText = `Забрать ${Math.floor(betMiner*(1+gemsFound*0.25))}₽`; 
+                    }
+                };
+                grid.appendChild(cell);
+            }
+        }
+        function cashoutMiner() {
+            if(!minerActive || gemsFound === 0) return;
+            let win = Math.floor(betMiner*(1+gemsFound*0.25));
+            fetch('/api/casino', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: username, bet: 0, win: win, desc: 'Выигрыш в Минере' }) })
+            .then(() => { updateBalance(); minerActive = false; document.getElementById('miner-cashout').style.display = 'none'; });
+        }
+
+        // КОЛЕСО
+        function spinWheel() {
+            if(balance < 10) return alert("Мало денег!");
+            let win = Math.random() < 0.01 ? 1000 : (Math.random() < 0.1 ? 19 : 5);
+            document.getElementById('wheel-element').style.transform = `rotate(${1800 + Math.floor(Math.random()*360)}deg)`;
+            fetch('/api/casino', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: username, bet: 10, win: win, desc: 'Колесо' }) })
+            .then(() => { updateBalance(); document.getElementById('wheel-result').innerText = `Выпало: ${win} ₽`; });
+        }
+
+        // ЧАТЫ
+        function openChat(contact) {
+            currentChat = contact;
+            document.getElementById('chat-header-name').innerText = contact === 'admin' ? '👑 Администратор' : '🤖 ИИ Поддержка';
+            const box = document.getElementById('chat-messages'); box.innerHTML = '';
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('message-input'); const text = input.value.trim(); if (!text) return;
+            const box = document.getElementById('chat-messages'); box.innerHTML += `<div class="msg user">${text}</div>`; input.value = ''; box.scrollTop = box.scrollHeight;
+
+            fetch('/api/send_message', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sender: username, receiver: currentChat, text: text }) });
+
+            if (currentChat === 'support') {
+                let reply = "Я ИИ-ассистент. Спросите про 'Минер', 'Привилегии' или 'Баланс'.";
+                if (text.toLowerCase().includes('минер')) reply = "В Минере можно ставить от 5 до 1 000 000 ₽. Ищите алмазы!";
+                if (text.toLowerCase().includes('баланс')) reply = "Пополнить баланс можно через Админа.";
+                if (text.toLowerCase().includes('привилегия')) reply = "Привилегии дают цветной ник и каналы.";
+                
+                setTimeout(() => {
+                    box.innerHTML += `<div class="msg bot">${reply}</div>`; box.scrollTop = box.scrollHeight;
+                    fetch('/api/send_message', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sender: 'support', receiver: username, text: reply }) });
+                }, 1000);
+            }
+        }
+
+        // АДМИНКА
         function loginAdmin() {
             const login = document.getElementById('admin-login').value; const pass = document.getElementById('admin-pass').value;
             fetch('/api/admin_login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ login: login, password: pass }) })
@@ -348,22 +527,6 @@
             const phone = document.getElementById('phone-value').value;
             fetch('/api/admin_action', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ target, action: 'set_phone', phone }) })
             .then(() => { alert('Номер выдан!'); loadAdminUsers(); });
-        }
-
-        function sendMessage() {
-            const input = document.getElementById('message-input'); const text = input.value.trim(); if (!text) return;
-            const box = document.getElementById('chat-messages'); box.innerHTML += `<div class="msg user">${text}</div>`; input.value = ''; box.scrollTop = box.scrollHeight;
-
-            if (currentChat === 'support') {
-                let reply = "Я ИИ-ассистент. Спросите про 'Минер', 'Привилегии' или 'Баланс'.";
-                if (text.toLowerCase().includes('минер')) reply = "В Минере можно ставить от 5 до 1 000 000 ₽. Ищите алмазы!";
-                if (text.toLowerCase().includes('баланс')) reply = "Пополнить баланс можно через Админа.";
-                if (text.toLowerCase().includes('привилегия')) reply = "Привилегии дают цветной ник и каналы.";
-                
-                setTimeout(() => {
-                    box.innerHTML += `<div class="msg bot">${reply}</div>`; box.scrollTop = box.scrollHeight;
-                }, 1000);
-            }
         }
     </script>
 </body>
