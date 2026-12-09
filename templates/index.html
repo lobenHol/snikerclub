@@ -620,5 +620,27 @@
         function setGlow() { adminAction(document.getElementById('admin-target').value, 'set_glow', 0); }
         function setPhone() { adminAction(document.getElementById('admin-target').value, 'set_phone', 0); }
     </script>
-</body>
+</body>         // ФУНКЦИЯ ДЛЯ СТАРОГО ЧАТА (ЧТОБЫ НЕ БЫЛО ОШИБКИ)
+        function openChat(contact) {
+            currentChat = contact;
+            document.getElementById('chat-header-name').innerText = contact === 'admin' ? '👑 Администратор' : '🤖 ИИ Поддержка';
+            loadMessages();
+        }
+
+        function loadMessages() {
+            if (!currentChat) return;
+            fetch('/api/get_messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user: username, contact: currentChat }) })
+            .then(res => res.json()).then(msgs => {
+                const box = document.getElementById('chat-messages'); 
+                const isScrolledToBottom = box.scrollHeight - box.scrollTop === box.clientHeight;
+                
+                box.innerHTML = '';
+                msgs.forEach(m => { 
+                    const isMe = m.sender === username;
+                    box.innerHTML += `<div class="msg ${isMe ? 'user' : 'bot'}">${m.text}</div>`; 
+                });
+                
+                if (isScrolledToBottom || msgs.length > 0) box.scrollTop = box.scrollHeight;
+            });
+        }
 </html>
