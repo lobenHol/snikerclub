@@ -108,7 +108,7 @@ def get_balance(username):
 def messenger_users():
     conn = get_db()
     c = conn.cursor()
-    c.execute("SELECT username, nickname, avatar, is_verified, role, msg_price, phone, phone_for_sale FROM users")
+    c.execute("SELECT username, nickname, avatar, is_verified, role, msg_price, phone, phone_for_sale, is_banned FROM users")
     users = [dict(r) for r in c.fetchall()]
     conn.close()
     return jsonify(users)
