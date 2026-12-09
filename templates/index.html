@@ -3,18 +3,48 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Snikerclub - Telegram Style</title>
+    <title>Snikerclub - Снежный</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap');
-        body { background: #0f0f13 radial-gradient(circle at 50% 50%, #0a0a1a 0%, #000 100%); color: #fff; font-family: 'Montserrat', sans-serif; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; position: relative; }
         
+        body { 
+            background: #0a0a14 url('https://i.imgur.com/vHq4B7w.jpeg') no-repeat center center fixed; 
+            background-size: cover;
+            color: #fff; font-family: 'Montserrat', sans-serif; margin: 0; padding: 20px; 
+            display: flex; flex-direction: column; align-items: center; min-height: 100vh; 
+            overflow-x: hidden; position: relative; 
+        }
+        
+        /* Затемнение фона, чтобы текст читался */
+        body::before {
+            content: '';
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: -1;
+        }
+
         @keyframes rainbow { 0% {color: #ff0000;} 20% {color: #ffff00;} 40% {color: #00ff00;} 60% {color: #00ffff;} 80% {color: #0000ff;} 100% {color: #ff0000;} }
         .rainbow-text { animation: rainbow 2s infinite linear; font-weight: 800; text-shadow: 0 0 15px rgba(255,255,255,0.8); }
 
-        /* Снег (накапливается сверху) */
-        #snow-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; overflow: hidden; }
+        /* Снег, падающий сверху */
+        #snow-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
         .snowflake { position: absolute; top: -10px; background: #fff; border-radius: 50%; animation: fall linear infinite; box-shadow: 0 0 5px #fff; }
-        @keyframes fall { 0% { transform: translateY(-10vh) translateX(0); } 100% { transform: translateY(0vh) translateX(50px); opacity: 0; } }
+        @keyframes fall { 0% { transform: translateY(-10vh) translateX(0); } 100% { transform: translateY(110vh) translateX(50px); opacity: 0; } }
+
+        /* Шапка снега на элементах */
+        .snow-capped { position: relative; }
+        .snow-capped::before {
+            content: '';
+            position: absolute;
+            top: -5px; left: 0; width: 100%; height: 15px;
+            background: linear-gradient(to bottom, #fff, transparent);
+            border-radius: 15px 15px 0 0;
+            opacity: 0.9;
+            pointer-events: none;
+            z-index: 10;
+            animation: snowGrow 0.3s ease-out;
+        }
+        @keyframes snowGrow { from { height: 0; opacity: 0; } to { height: 15px; opacity: 0.9; } }
 
         .garland { position: fixed; top: 0; left: 0; width: 100%; height: 40px; z-index: 10; display: flex; justify-content: space-around; pointer-events: none; }
         .bulb { width: 15px; height: 15px; border-radius: 50%; margin-top: 25px; animation: blink 2s infinite alternate; }
@@ -26,7 +56,6 @@
 
         #ban-screen { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000 url('https://www.transparenttextures.com/patterns/stardust.png'); z-index: 10000; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
         #ban-screen h1 { font-size: 80px; color: #00ffff; text-shadow: 0 0 30px #00ffff; margin: 0; }
-        /* 2 Танцующие кошки */
         .dancing-cats { font-size: 60px; animation: dance 1s infinite alternate; margin-top: 20px; }
         @keyframes dance { 0% { transform: rotate(-10deg) scale(1); } 100% { transform: rotate(10deg) scale(1.2); } }
 
@@ -36,22 +65,22 @@
         
         h1 { background: linear-gradient(90deg, #00ffff, #0088ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; font-size: 36px; margin-bottom: 10px; text-align: center; text-shadow: 0 0 20px #00ffff; margin-top: 40px; }
         .container { width: 100%; max-width: 1000px; z-index: 1; }
-        .balance-card { text-align: center; font-size: 28px; font-weight: 600; background: rgba(10, 10, 30, 0.8); backdrop-filter: blur(10px); padding: 15px; border-radius: 15px; border: 2px solid #00ffff; margin-bottom: 20px; color: #fff; box-shadow: 0 0 20px #00ffff; }
+        .balance-card { text-align: center; font-size: 28px; font-weight: 600; background: rgba(10, 10, 30, 0.8); backdrop-filter: blur(10px); padding: 15px; border-radius: 15px; border: 2px solid #00ffff; margin-bottom: 20px; color: #fff; box-shadow: 0 0 20px #00ffff; position: relative; }
         
         .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; justify-content: center; }
-        .tab-btn { background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(10px); border: 1px solid #555; padding: 12px 20px; color: #fff; cursor: pointer; font-weight: 600; transition: all 0.3s ease; border-radius: 10px; }
+        .tab-btn { background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(10px); border: 1px solid #555; padding: 12px 20px; color: #fff; cursor: pointer; font-weight: 600; transition: all 0.3s ease; border-radius: 10px; position: relative; }
         .tab-btn.active { background: #00ffff; color: #000; border: none; box-shadow: 0 0 20px #00ffff; }
-        .tab-content { display: none; background: rgba(10, 10, 30, 0.9); border: 1px solid #333; padding: 25px; border-radius: 15px; }
+        .tab-content { display: none; background: rgba(10, 10, 30, 0.9); border: 1px solid #333; padding: 25px; border-radius: 15px; position: relative; }
         .tab-content.active { display: block; animation: fadeIn 0.4s; }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-        .panel { background: rgba(0, 0, 0, 0.6); border: 1px solid #333; padding: 20px; border-radius: 15px; margin-bottom: 20px; }
+        .panel { background: rgba(0, 0, 0, 0.6); border: 1px solid #333; padding: 20px; border-radius: 15px; margin-bottom: 20px; position: relative; }
         input, select { padding: 12px; margin-bottom: 10px; background: #111; color: #fff; border: 1px solid #555; border-radius: 8px; width: 100%; box-sizing: border-box; outline: none; }
         button { background: linear-gradient(90deg, #00ffff, #0088ff); color: #000; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: 800; transition: 0.3s; }
         button:hover { box-shadow: 0 0 20px #00ffff; transform: scale(1.02); }
 
         .tariffs { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
-        .card { background: #111; border: 1px solid #333; padding: 20px; border-radius: 15px; cursor: pointer; transition: all 0.3s ease; text-align: left; }
+        .card { background: #111; border: 1px solid #333; padding: 20px; border-radius: 15px; cursor: pointer; transition: all 0.3s ease; text-align: left; position: relative; }
         .card:hover { border-color: #00ffff; box-shadow: 0 0 25px rgba(0,255,255,0.5); transform: translateY(-5px); }
         .card h4 { color: #00ffff; margin: 0 0 10px 0; }
         .card strong { color: #fff; font-size: 22px; display: block; margin-top: 15px; }
@@ -62,6 +91,41 @@
         
         .verified-badge { display: inline-block; width: 20px; height: 20px; background: #00ffff; border-radius: 50%; text-align: center; line-height: 20px; font-size: 12px; color: #000; margin-left: 5px; font-weight: bold; }
         .glow-effect { box-shadow: 0 0 20px var(--glow); border: 2px solid var(--glow) !important; }
+
+        .chat-layout { display: flex; gap: 20px; height: 600px; }
+        .chat-list { flex: 1; background: #0a0a14; border-radius: 10px; padding: 10px; border: 1px solid #333; overflow-y: auto; position: relative; }
+        .chat-item { padding: 15px; cursor: pointer; border-bottom: 1px solid #222; transition: 0.2s; }
+        .chat-item:hover { background: rgba(0, 255, 255, 0.1); }
+        .chat-item.active { background: rgba(0, 255, 255, 0.2); border-left: 4px solid #00ffff; }
+        
+        .chat-window { flex: 2; background: #0a0a14; border-radius: 10px; display: flex; flex-direction: column; border: 1px solid #333; overflow: hidden; position: relative; }
+        .chat-header { padding: 15px; background: #111; border-bottom: 1px solid #333; font-weight: bold; color: #00ffff; display: flex; align-items: center; gap: 15px; }
+        .chat-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; }
+        .msg { max-width: 80%; padding: 10px 15px; border-radius: 15px; margin-bottom: 10px; font-size: 14px; line-height: 1.4; position: relative; word-wrap: break-word; }
+        .msg.user { background: linear-gradient(90deg, #00ffff, #0088ff); color: #000; align-self: flex-end; border-bottom-right-radius: 2px; }
+        .msg.bot { background: rgba(255, 255, 255, 0.1); color: #fff; align-self: flex-start; border-bottom-left-radius: 2px; }
+        .msg-time { font-size: 10px; color: rgba(0,0,0,0.5); margin-top: 5px; text-align: right; }
+        .msg.bot .msg-time { color: rgba(255,255,255,0.5); }
+
+        .chat-input-area { display: flex; padding: 10px; background: #111; border-top: 1px solid #333; gap: 10px; }
+        .chat-input-area input { flex: 1; margin: 0; }
+        .chat-input-area button { margin: 0; }
+
+        .admin-table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
+        .admin-table th, .admin-table td { border: 1px solid #333; padding: 10px; text-align: left; }
+        .admin-table th { background: #111; color: #00ffff; }
+        
+        #purchase-effect { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.95); z-index: 9999; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        .paper { position: absolute; font-size: 40px; animation: flyPaper 5s forwards; }
+        @keyframes flyPaper { 0% { transform: translateY(100vh) rotate(0deg); } 100% { transform: translateY(-100vh) rotate(720deg); } }
+        .envelope { font-size: 150px; animation: openEnvelope 3s forwards; cursor: pointer; }
+        .letter { display: none; background: #fff; color: #000; padding: 30px; border-radius: 10px; font-size: 24px; font-weight: bold; text-align: center; animation: showLetter 1s forwards; }
+        @keyframes showLetter { from { transform: scale(0); } to { transform: scale(1); } }
+        
+        /* ТАЙМЕР */
+        #timer-display { font-size: 45px; color: #ff0000; margin-top: 20px; display: none; text-align: center; font-weight: 800; font-family: monospace; text-shadow: 0 0 20px #ff0000; }
+        /* УВЕДОМЛЕНИЕ */
+        .notification-dot { position: absolute; top: 5px; right: 5px; width: 10px; height: 10px; background: red; border-radius: 50%; display: none; }
     </style>
 </head>
 <body>
@@ -93,7 +157,7 @@
 
         <div class="tabs">
             <button class="tab-btn active" onclick="openTab('profile')">👤 Профиль</button>
-            <button class="tab-btn" onclick="openTab('messenger')">📩 Мессенджер</button>
+            <button class="tab-btn" onclick="openTab('messenger')" style="position: relative;">📩 Мессенджер <span id="notif-dot" class="notification-dot"></span></button>
             <button class="tab-btn" onclick="openTab('games')">🎮 Игры</button>
             <button class="tab-btn" onclick="openTab('shop')">🛒 Магазин</button>
             <button class="tab-btn" onclick="openTab('settings')">⚙️ Настройки</button>
@@ -107,10 +171,10 @@
                         <h2 id="p-nickname" style="margin: 0; font-size: 28px;">Игрок <span id="p-check" style="display:none;" class="verified-badge">✓</span></h2>
                         <p id="p-role" style="margin: 5px 0; color: #aaa;">Роль: Игрок</p>
                         <p id="p-phone" style="margin: 5px 0; color: #00ffff; font-weight: bold;"></p>
-                        <p id="p-time" style="margin: 5px 0; color: #00ffff; font-weight: bold;">Время: 0 сек</p>
                         <p id="p-balance" style="margin: 5px 0; color: #00ff00; font-weight: bold;"></p>
                         <p id="p-bio" style="margin: 5px 0; font-style: italic; color: #ddd;"></p>
                         <p id="p-stats" style="margin: 5px 0; color: #ff00ff; font-size: 12px;"></p>
+                        <div id="timer-display">00:00:00</div>
                     </div>
                 </div>
             </div>
@@ -126,7 +190,6 @@
             </div>
         </div>
 
-        <!-- МЕССЕНДЖЕР -->
         <div id="messenger" class="tab-content">
             <div style="display: flex; gap: 20px; height: 600px;">
                 <div style="flex: 1; background: #0a0a14; border-radius: 10px; padding: 10px; border: 1px solid #333; overflow-y: auto;" id="contacts-list">
@@ -135,8 +198,8 @@
                     <button onclick="searchUser()" style="width: 100%; margin-bottom: 15px;">Найти / Добавить</button>
                     
                     <div id="pinned-chats">
-                        <div class="chat-item active" onclick="openChat('admin')" style="padding: 15px; cursor: pointer; border-bottom: 1px solid #222;"><b>👑 Админ</b></div>
-                        <div class="chat-item" onclick="openChat('support')" style="padding: 15px; cursor: pointer; border-bottom: 1px solid #222;"><b>🤖 ИИ Поддержка</b></div>
+                        <div class="chat-item active" onclick="openMessengerChat('admin', '👑 Администратор', 0)" style="padding: 15px; cursor: pointer; border-bottom: 1px solid #222;"><b>👑 Админ</b></div>
+                        <div class="chat-item" onclick="openMessengerChat('support', '🤖 ИИ Поддержка', 0)" style="padding: 15px; cursor: pointer; border-bottom: 1px solid #222;"><b>🤖 ИИ Поддержка</b></div>
                     </div>
                     <div id="all-contacts"></div>
                 </div>
@@ -160,27 +223,6 @@
             </div>
         </div>
 
-        <!-- МАГАЗИН -->
-        <div id="shop" class="tab-content">
-            <h3>Тарифы</h3>
-            <div class="tariffs">
-                <div class="card" onclick="buyTime(72, 60, 'Базовый')"><h4>Базовый</h4><p>1 час</p><strong>72 ₽</strong></div>
-                <div class="card" onclick="buyTime(144, 120, 'Премиум')"><h4>Премиум</h4><p>2 часа</p><strong>144 ₽</strong></div>
-                <div class="card" onclick="buyTime(216, 180, 'VIP')"><h4>VIP</h4><p>3 часа</p><strong>216 ₽</strong></div>
-                <div class="card" onclick="buyTime(250, 720, 'Железный')"><h4>Железный</h4><p>12 часов</p><strong>250 ₽</strong></div>
-                <div class="card" onclick="buyTime(450, 1440, 'Алмазный')"><h4>Алмазный</h4><p>24 часа</p><strong>450 ₽</strong></div>
-                <div class="card" onclick="buyTime(5000, 43800, 'Ultimate')"><h4>🔥 Ultimate</h4><p>Месяц</p><strong>5000 ₽</strong></div>
-            </div>
-            <h3>Привилегии</h3>
-            <div class="tariffs">
-                <div class="card" onclick="buyPrivilege('Новичок', 15)"><h4>Новичок</h4><p>Цветной ник</p><strong>15 ₽</strong></div>
-                <div class="card" onclick="buyPrivilege('Профи', 45)"><h4>Профи</h4><p>Свой канал</p><strong>45 ₽</strong></div>
-                <div class="card" onclick="buyPrivilege('Бог', 50)"><h4>Бог</h4><p>Приоритет</p><strong>50 ₽</strong></div>
-                <div class="card" onclick="buyPrivilege('Цезарь', 65)"><h4>Цезарь</h4><p>Максимум</p><strong>65 ₽</strong></div>
-            </div>
-        </div>
-
-        <!-- ИГРЫ -->
         <div id="games" class="tab-content">
             <h3>Мини-Игры</h3>
             <div class="tariffs">
@@ -208,7 +250,25 @@
             </div>
         </div>
 
-        <!-- НАСТРОЙКИ -->
+        <div id="shop" class="tab-content">
+            <h3>Тарифы</h3>
+            <div class="tariffs">
+                <div class="card" onclick="buyTime(72, 60, 'Базовый')"><h4>Базовый</h4><p>1 час</p><strong>72 ₽</strong></div>
+                <div class="card" onclick="buyTime(144, 120, 'Премиум')"><h4>Премиум</h4><p>2 часа</p><strong>144 ₽</strong></div>
+                <div class="card" onclick="buyTime(216, 180, 'VIP')"><h4>VIP</h4><p>3 часа</p><strong>216 ₽</strong></div>
+                <div class="card" onclick="buyTime(250, 720, 'Железный')"><h4>Железный</h4><p>12 часов</p><strong>250 ₽</strong></div>
+                <div class="card" onclick="buyTime(450, 1440, 'Алмазный')"><h4>Алмазный</h4><p>24 часа</p><strong>450 ₽</strong></div>
+                <div class="card" onclick="buyTime(5000, 43800, 'Ultimate')"><h4>🔥 Ultimate</h4><p>Месяц</p><strong>5000 ₽</strong></div>
+            </div>
+            <h3>Привилегии</h3>
+            <div class="tariffs">
+                <div class="card" onclick="buyPrivilege('Новичок', 15)"><h4>Новичок</h4><p>Цветной ник</p><strong>15 ₽</strong></div>
+                <div class="card" onclick="buyPrivilege('Профи', 45)"><h4>Профи</h4><p>Свой канал</p><strong>45 ₽</strong></div>
+                <div class="card" onclick="buyPrivilege('Бог', 50)"><h4>Бог</h4><p>Приоритет</p><strong>50 ₽</strong></div>
+                <div class="card" onclick="buyPrivilege('Цезарь', 65)"><h4>Цезарь</h4><p>Максимум</p><strong>65 ₽</strong></div>
+            </div>
+        </div>
+
         <div id="settings" class="tab-content">
             <h3>⚙️ Настройки аккаунта</h3>
             <div class="panel">
@@ -236,7 +296,6 @@
             </div>
         </div>
 
-        <!-- АДМИНКА -->
         <div id="admin" class="tab-content" style="display: none;">
             <h3>👑 Админ-панель</h3>
             <div id="admin-panel-content">
@@ -282,6 +341,7 @@
             </div>
         </div>
     </div>
+
     <audio id="alarm-sound" src="https://actions.google.com/sounds/v1/alarms/digital_watch_alarm_long.ogg" loop></audio>
     <audio id="msg-sound" src="https://actions.google.com/sounds/v1/cartoon/pop.ogg"></audio>
 
@@ -296,8 +356,10 @@
         let audioChunks = [];
         let isRecording = false;
 
-        // Снег (падает сверху)
+        // Снег (падает и оседает на элементах)
         const snowContainer = document.getElementById('snow-container');
+        const elementsToCover = document.querySelectorAll('.tab-btn, .panel, .card, .balance-card');
+        
         setInterval(() => {
             const flake = document.createElement('div');
             flake.classList.add('snowflake');
@@ -307,11 +369,32 @@
             flake.style.animationDuration = (Math.random() * 3 + 3) + 's';
             flake.style.opacity = Math.random() * 0.7 + 0.3;
             snowContainer.appendChild(flake); 
-            setTimeout(() => { flake.remove(); }, 6000);
-        }, 100);
+            
+            setTimeout(() => {
+                const randomEl = elementsToCover[Math.floor(Math.random() * elementsToCover.length)];
+                if (randomEl && !randomEl.classList.contains('snow-capped')) {
+                    randomEl.classList.add('snow-capped');
+                }
+                flake.remove();
+            }, 3000);
+        }, 200);
 
         if (username) { document.getElementById('login-screen').style.display = 'none'; updateBalance(); }
         else { document.getElementById('login-screen').style.display = 'flex'; }
+
+        // ПРОВЕРКА НА НОВЫЕ СООБЩЕНИЯ (УВЕДОМЛЕНИЯ)
+        setInterval(() => {
+            if (username) {
+                fetch('/api/check_new_messages/' + username).then(res => res.json()).then(data => {
+                    if (data.new_count > 0) {
+                        document.getElementById('notif-dot').style.display = 'block';
+                        document.getElementById('msg-sound').play();
+                    } else {
+                        document.getElementById('notif-dot').style.display = 'none';
+                    }
+                });
+            }
+        }, 3000);
 
         // --- ВХОД ---
         function loginUser() {
@@ -324,7 +407,6 @@
                 if (data.success) {
                     localStorage.setItem('sniker_username', inputUser);
                     username = inputUser;
-                    // ФИКС БАНА: проверяем бан
                     fetch('/api/balance/' + inputUser).then(res => res.json()).then(userData => {
                         if (userData.is_banned === 1) {
                             document.getElementById('login-screen').style.display = 'none';
@@ -360,6 +442,7 @@
                 loadContacts();
                 if (chatRefreshInterval) clearInterval(chatRefreshInterval);
                 chatRefreshInterval = setInterval(loadMessengerMessages, 2000);
+                fetch('/api/mark_read', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user: username, contact: currentMessengerChat }) });
             } else if (tabId === 'admin') {
                 loadAdminUsers();
             } else {
@@ -379,7 +462,6 @@
                 document.getElementById('balance-value').innerText = balance;
                 document.getElementById('p-nickname').innerHTML = data.nickname + (data.is_verified ? ' <span class="verified-badge">✓</span>' : '');
                 document.getElementById('p-balance').innerText = '💰 ' + data.balance + ' ₽';
-                document.getElementById('p-time').innerText = '⏱️ Время: ' + data.time_left + ' сек';
                 document.getElementById('p-role').innerText = 'Роль: ' + (data.role === 'admin' ? 'Админ' : data.role === 'support' ? 'Поддержка' : data.role === 'zam' ? 'Зам Админа' : data.role === 'moder' ? 'Модератор' : 'Игрок');
                 document.getElementById('p-stats').innerText = `Банов: ${data.ban_count || 0} | Верифицирован: ${data.is_verified ? 'Да' : 'Нет'}`;
                 
@@ -391,8 +473,27 @@
                 document.getElementById('edit-bg').value = data.bg_image || '';
                 document.getElementById('edit-avatar-url').value = data.avatar || '';
 
-                if (timeLeft > 0) startTimer(timeLeft);
+                // ТАЙМЕР
+                const timerEl = document.getElementById('timer-display');
+                if (timeLeft > 0) {
+                    timerEl.style.display = 'block';
+                    if (!timerInterval) startTimer();
+                } else {
+                    timerEl.style.display = 'none';
+                }
             });
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                if (timeLeft <= 0) { clearInterval(timerInterval); timerInterval = null; document.getElementById('alarm-sound').play(); return; }
+                timeLeft--; 
+                const h = Math.floor(timeLeft / 3600), m = Math.floor((timeLeft % 3600) / 60), s = timeLeft % 60;
+                document.getElementById('timer-display').innerText = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+                if (timeLeft % 10 === 0) {
+                    fetch('/api/tick_timer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: username }) });
+                }
+            }, 1000);
         }
 
         function saveProfile() {
@@ -406,7 +507,7 @@
             }).then(() => { updateBalance(); alert('Профиль сохранен!'); });
         }
 
-        // --- МЕССЕНДЖЕР (ЗАГРУЗКА КОНТАКТОВ) ---
+        // --- МЕССЕНДЖЕР ---
         function loadContacts() {
             fetch('/api/messenger_users').then(res => res.json()).then(users => {
                 const box = document.getElementById('all-contacts'); box.innerHTML = '';
@@ -414,8 +515,9 @@
                     if(u.username === username) return;
                     const isBanned = u.is_banned === 1 ? ' (ЗАБАНЕН)' : '';
                     const price = u.msg_price > 0 ? ` [Цена ЛС: ${u.msg_price}₽]` : '';
+                    const isVerified = u.is_verified === 1 ? ' ✅' : '';
                     box.innerHTML += `<div class="chat-item" style="padding: 15px; cursor: pointer; border-bottom: 1px solid #222;" onclick="openMessengerChat('${u.username}', '${u.nickname}', '${u.msg_price || 0}')">
-                        <b>${u.nickname}</b>${isBanned}<br><small style="color: #888;">${u.role}${price}</small>
+                        <b>${u.nickname}${isVerified}</b>${isBanned}<br><small style="color: #888;">${u.role}${price}</small>
                     </div>`;
                 });
             });
@@ -436,6 +538,7 @@
             currentMessengerChat = user;
             document.getElementById('chat-with-name').innerText = nick;
             document.getElementById('chat-with-price').innerText = price > 0 ? `Цена ЛС: ${price}₽` : '';
+            fetch('/api/mark_read', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user: username, contact: currentMessengerChat }) });
             loadMessengerMessages();
         }
 
@@ -453,7 +556,6 @@
                     if (m.type === 'voice') content = `<audio controls src="${m.file}" style="max-width: 200px;"></audio>`;
                     if (m.type === 'photo') content = `<img src="${m.file}" style="max-width: 200px; border-radius: 10px;">`;
                     
-                    // Кнопки удаления/изменения для СВОИХ сообщений
                     let actions = isMe ? `<div style="font-size: 10px; margin-top: 5px;"><a href="#" onclick="deleteMsg(${m.id})" style="color: red;">Удалить</a></div>` : '';
 
                     box.innerHTML += `<div class="msg ${isMe ? 'user' : 'bot'}" style="background: ${isMe ? '#00ffff' : '#222'}; color: ${isMe ? '#000' : '#fff'}; padding: 10px; border-radius: 10px; margin-bottom: 10px; align-self: ${isMe ? 'flex-end' : 'flex-start'};">
@@ -500,9 +602,7 @@
                 mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
                 mediaRecorder.onstop = () => {
                     const blob = new Blob(audioChunks, { type: 'audio/webm' });
-                    // В реальности тут нужно отправлять файл на сервер, но для теста мы просто сохраним ссылку (в реальном проекте тут загрузка на сервер)
                     alert("Голосовое записано! (Функция загрузки на сервер в разработке)");
-                    // fetch upload...
                 };
                 mediaRecorder.start();
                 isRecording = true;
@@ -515,7 +615,6 @@
             if (!currentMessengerChat) return alert("Выберите чат!");
             const file = input.files[0];
             if (!file) return;
-            // В реальном проекте тут загрузка на сервер. Для демо просто отправляем текст с ссылкой на файл.
             const reader = new FileReader();
             reader.onload = function(e) {
                 const fileUrl = e.target.result;
@@ -619,33 +718,7 @@
         function setVerify(val) { adminAction(document.getElementById('admin-target').value, 'set_verify', val); }
         function setGlow() { adminAction(document.getElementById('admin-target').value, 'set_glow', 0); }
         function setPhone() { adminAction(document.getElementById('admin-target').value, 'set_phone', 0); }
-           // ... (остальные функции) ...
-
-        function openChat(contact) {
-            currentChat = contact;
-            document.getElementById('chat-header-name').innerText = contact === 'admin' ? '👑 Администратор' : '🤖 ИИ Поддержка';
-            loadMessages();
-        }
-
-        function loadMessages() {
-            if (!currentChat) return;
-            fetch('/api/get_messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user: username, contact: currentChat }) })
-            .then(res => res.json()).then(msgs => {
-                const box = document.getElementById('chat-messages'); 
-                const isScrolledToBottom = box.scrollHeight - box.scrollTop === box.clientHeight;
-                
-                box.innerHTML = '';
-                msgs.forEach(m => { 
-                    const isMe = m.sender === username;
-                    box.innerHTML += `<div class="msg ${isMe ? 'user' : 'bot'}">${m.text}</div>`; 
-                });
-                
-                if (isScrolledToBottom || msgs.length > 0) box.scrollTop = box.scrollHeight;
-            });
-        }
+        function setMsgPrice() { adminAction(document.getElementById('admin-target').value, 'set_msg_price', parseInt(document.getElementById('msg-price-val').value)); }
     </script>
 </body>
-</html> </script>
-</body>
-
 </html>
