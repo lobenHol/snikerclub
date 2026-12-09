@@ -1,10 +1,12 @@
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, session
 import sqlite3
 import datetime
 import time
+import os
 from collections import defaultdict
 
 app = Flask(__name__)
+app.secret_key = 'super_secret_key_for_snikerclub'
 
 ADMIN_LOGIN = "sterti"
 ADMIN_PASSWORD = "123678-=/" 
@@ -13,7 +15,7 @@ request_counts = defaultdict(list)
 def is_rate_limited(ip):
     now = time.time()
     request_counts[ip] = [t for t in request_counts[ip] if now - t < 1]
-    if len(request_counts[ip]) > 20: return True
+    if len(request_counts[ip]) > 30: return True
     request_counts[ip].append(now)
     return False
 
@@ -31,15 +33,17 @@ def init_db():
     c = conn.cursor()
     c.execute('''CREATE TABLE IF NOT EXISTS users (
         id INTEGER PRIMARY KEY, username TEXT UNIQUE, password TEXT, balance INTEGER DEFAULT 0, 
-        nickname TEXT DEFAULT 'Игрок', avatar TEXT DEFAULT '🐱', bio TEXT DEFAULT 'Пусто', 
+        nickname TEXT DEFAULT 'Игрок', avatar TEXT DEFAULT 'https://i.imgur.com/vHq4B7w.jpeg', bio TEXT DEFAULT 'Пусто', 
         role TEXT DEFAULT 'user', bg_image TEXT DEFAULT '', nick_color TEXT DEFAULT '#ffffff',
         phone TEXT DEFAULT '', privilege TEXT DEFAULT 'Нет', channels TEXT DEFAULT '', 
         is_banned INTEGER DEFAULT 0, time_left INTEGER DEFAULT 0, is_paused INTEGER DEFAULT 0,
         is_verified INTEGER DEFAULT 0, glow_color TEXT DEFAULT '#ff00ff',
-        stake_balance INTEGER DEFAULT 0
+        stake_balance INTEGER DEFAULT 0, ban_count INTEGER DEFAULT 0,
+        phone_for_sale INTEGER DEFAULT 0, phone_price INTEGER DEFAULT 0,
+        msg_price INTEGER DEFAULT 0
     )''')
     c.execute('''CREATE TABLE IF NOT EXISTS transactions (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT, description TEXT, amount INTEGER, date TEXT)''')
-    c.execute('''CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, sender TEXT, receiver TEXT, text TEXT, date TEXT)''')
+    c.execute('''CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, sender TEXT, receiver TEXT, text TEXT, date TEXT, msg_type TEXT DEFAULT 'text', file_url TEXT DEFAULT '')''')
     
     c.execute("INSERT OR IGNORE INTO users (username, password, balance, nickname, role, nick_color, phone, is_verified, glow_color) VALUES ('admin', 'admin123', 999999, 'Создатель', 'admin', 'rainbow', '+000 000 000', 1, 'rainbow')")
     conn.commit()
@@ -106,7 +110,7 @@ def get_balance(username):
 def messenger_users():
     conn = get_db()
     c = conn.cursor()
-    c.execute("SELECT username, nickname, avatar, is_verified, role FROM users")
+    c.execute("SELECT username, nickname, avatar, is_verified, role, msg_price, phone, phone_for_sale FROM users")
     users = [dict(r) for r in c.fetchall()]
     conn.close()
     return jsonify(users)
@@ -119,8 +123,11 @@ def admin_action():
     amount = data.get('amount', 0)
     conn = get_db()
     c = conn.cursor()
-    if action == 'ban': c.execute("UPDATE users SET is_banned=1 WHERE username=?", (target,))
-    elif action == 'unban': c.execute("UPDATE users SET is_banned=0 WHERE username=?", (target,))
+    
+    if action == 'ban': 
+        c.execute("UPDATE users SET is_banned=1, balance=0, ban_count = ban_count + 1 WHERE username=?", (target,))
+    elif action == 'unban': 
+        c.execute("UPDATE users SET is_banned=0 WHERE username=?", (target,))
     elif action == 'pause': c.execute("UPDATE users SET is_paused=1 WHERE username=?", (target,))
     elif action == 'resume': c.execute("UPDATE users SET is_paused=0 WHERE username=?", (target,))
     elif action == 'add_time': c.execute("UPDATE users SET time_left = time_left + ? WHERE username=?", (amount, target))
@@ -130,6 +137,8 @@ def admin_action():
     elif action == 'set_glow': c.execute("UPDATE users SET glow_color=? WHERE username=?", (data['glow'], target))
     elif action == 'set_stake': c.execute("UPDATE users SET stake_balance=? WHERE username=?", (amount, target))
     elif action == 'give_role': c.execute("UPDATE users SET role=? WHERE username=?", (data['role'], target))
+    elif action == 'set_msg_price': c.execute("UPDATE users SET msg_price=? WHERE username=?", (amount, target))
+    
     conn.commit()
     conn.close()
     return jsonify({"success": True})
@@ -223,6 +232,7 @@ def give_money():
     if not row: c.execute("INSERT INTO users (username, balance) VALUES (?, ?)", (data['username'], new_balance))
     now = datetime.datetime.now().strftime("%d.%m.%Y %H:%M")
     c.execute("UPDATE users SET balance=? WHERE username=?", (new_balance, data['username']))
+    c.execute("INSERT INTO transactions (username, description, amount, date) VALUES (?, ?, ?, ?)", (data['username'], "Пополнение от админа", data['amount'], now))
     conn.commit()
     conn.close()
     return jsonify({"success": True, "new_balance": new_balance})
@@ -243,10 +253,10 @@ def get_messages():
     data = request.json
     conn = get_db()
     c = conn.cursor()
-    c.execute("""SELECT sender, text, date FROM messages 
+    c.execute("""SELECT id, sender, text, date, msg_type, file_url FROM messages 
                  WHERE (sender=? AND receiver=?) OR (sender=? AND receiver=?) ORDER BY id ASC""", 
               (data['user'], data['contact'], data['contact'], data['user']))
-    msgs = [{"sender": r['sender'], "text": r['text'], "date": r['date']} for r in c.fetchall()]
+    msgs = [{"id": r['id'], "sender": r['sender'], "text": r['text'], "date": r['date'], "type": r['msg_type'], "file": r['file_url']} for r in c.fetchall()]
     conn.close()
     return jsonify(msgs)
 
@@ -254,10 +264,12 @@ def get_messages():
 def send_message():
     data = request.json
     now = datetime.datetime.now().strftime("%H:%M")
+    msg_type = data.get('type', 'text')
+    file_url = data.get('file', '')
     conn = get_db()
     c = conn.cursor()
-    c.execute("INSERT INTO messages (sender, receiver, text, date) VALUES (?, ?, ?, ?)", 
-              (data['sender'], data['receiver'], data['text'], now))
+    c.execute("INSERT INTO messages (sender, receiver, text, date, msg_type, file_url) VALUES (?, ?, ?, ?, ?, ?)", 
+              (data['sender'], data['receiver'], data['text'], now, msg_type, file_url))
     conn.commit()
     conn.close()
     return jsonify({"success": True})
@@ -302,6 +314,53 @@ def find_user():
     conn.close()
     if row: return jsonify({"success": True, "user": dict(row)})
     return jsonify({"success": False, "message": "Игрок не найден"})
+
+# --- МАРКЕТ ---
+@app.route('/api/sell_phone', methods=['POST'])
+def sell_phone():
+    data = request.json
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("UPDATE users SET phone_for_sale=1, phone_price=? WHERE username=?", (data['price'], data['username']))
+    conn.commit()
+    conn.close()
+    return jsonify({"success": True})
+
+@app.route('/api/unsell_phone', methods=['POST'])
+def unsell_phone():
+    data = request.json
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("UPDATE users SET phone_for_sale=0 WHERE username=?", (data['username'],))
+    conn.commit()
+    conn.close()
+    return jsonify({"success": True})
+
+@app.route('/api/buy_phone', methods=['POST'])
+def buy_phone():
+    data = request.json
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("SELECT phone, phone_price FROM users WHERE username=?", (data['seller'],))
+    seller = c.fetchone()
+    
+    c.execute("SELECT balance FROM users WHERE username=?", (data['buyer'],))
+    buyer = c.fetchone()
+    
+    if buyer['balance'] >= seller['phone_price']:
+        now = datetime.datetime.now().strftime("%d.%m.%Y %H:%M")
+        # Списание у покупателя
+        c.execute("UPDATE users SET balance = balance - ?, phone = ? WHERE username=?", (seller['phone_price'], seller['phone'], data['buyer']))
+        # Начисление продавцу
+        c.execute("UPDATE users SET balance = balance + ?, phone='', phone_for_sale=0, phone_price=0 WHERE username=?", (seller['phone_price'], data['seller']))
+        
+        c.execute("INSERT INTO transactions (username, description, amount, date) VALUES (?, ?, ?, ?)", (data['buyer'], f"Покупка номера у {data['seller']}", -seller['phone_price'], now))
+        c.execute("INSERT INTO transactions (username, description, amount, date) VALUES (?, ?, ?, ?)", (data['seller'], f"Продажа номера {data['buyer']}", seller['phone_price'], now))
+        conn.commit()
+        conn.close()
+        return jsonify({"success": True})
+    conn.close()
+    return jsonify({"success": False, "message": "Недостаточно средств"})
 
 if __name__ == '__main__':
     app.run(debug=True, port=5000)
