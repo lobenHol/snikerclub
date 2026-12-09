@@ -1,12 +1,10 @@
-from flask import Flask, render_template, request, jsonify, session
+from flask import Flask, render_template, request, jsonify
 import sqlite3
 import datetime
 import time
-import os
 from collections import defaultdict
 
 app = Flask(__name__)
-app.secret_key = 'super_secret_key_for_snikerclub'
 
 ADMIN_LOGIN = "sterti"
 ADMIN_PASSWORD = "123678-=/" 
@@ -43,7 +41,7 @@ def init_db():
         msg_price INTEGER DEFAULT 0
     )''')
     c.execute('''CREATE TABLE IF NOT EXISTS transactions (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT, description TEXT, amount INTEGER, date TEXT)''')
-    c.execute('''CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, sender TEXT, receiver TEXT, text TEXT, date TEXT, msg_type TEXT DEFAULT 'text', file_url TEXT DEFAULT '')''')
+    c.execute('''CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, sender TEXT, receiver TEXT, text TEXT, date TEXT, msg_type TEXT DEFAULT 'text', file_url TEXT DEFAULT '', is_read INTEGER DEFAULT 0)''')
     
     c.execute("INSERT OR IGNORE INTO users (username, password, balance, nickname, role, nick_color, phone, is_verified, glow_color) VALUES ('admin', 'admin123', 999999, 'Создатель', 'admin', 'rainbow', '+000 000 000', 1, 'rainbow')")
     conn.commit()
@@ -190,22 +188,6 @@ def buy_privilege():
     conn.close()
     return jsonify({"success": False, "message": "Недостаточно средств"})
 
-@app.route('/api/stake_money', methods=['POST'])
-def stake_money():
-    data = request.json
-    conn = get_db()
-    c = conn.cursor()
-    c.execute("SELECT balance FROM users WHERE username=?", (data['username'],))
-    row = c.fetchone()
-    if row['balance'] >= data['amount']:
-        new_balance = row['balance'] - data['amount']
-        c.execute("UPDATE users SET balance=?, stake_balance = stake_balance + ? WHERE username=?", (new_balance, data['amount'], data['username']))
-        conn.commit()
-        conn.close()
-        return jsonify({"success": True, "new_balance": new_balance})
-    conn.close()
-    return jsonify({"success": False, "message": "Недостаточно средств"})
-
 @app.route('/api/tick_timer', methods=['POST'])
 def tick_timer():
     data = request.json
@@ -253,10 +235,10 @@ def get_messages():
     data = request.json
     conn = get_db()
     c = conn.cursor()
-    c.execute("""SELECT id, sender, text, date, msg_type, file_url FROM messages 
+    c.execute("""SELECT id, sender, text, date, msg_type, file_url, is_read FROM messages 
                  WHERE (sender=? AND receiver=?) OR (sender=? AND receiver=?) ORDER BY id ASC""", 
               (data['user'], data['contact'], data['contact'], data['user']))
-    msgs = [{"id": r['id'], "sender": r['sender'], "text": r['text'], "date": r['date'], "type": r['msg_type'], "file": r['file_url']} for r in c.fetchall()]
+    msgs = [{"id": r['id'], "sender": r['sender'], "text": r['text'], "date": r['date'], "type": r['msg_type'], "file": r['file_url'], "is_read": r['is_read']} for r in c.fetchall()]
     conn.close()
     return jsonify(msgs)
 
@@ -268,11 +250,30 @@ def send_message():
     file_url = data.get('file', '')
     conn = get_db()
     c = conn.cursor()
-    c.execute("INSERT INTO messages (sender, receiver, text, date, msg_type, file_url) VALUES (?, ?, ?, ?, ?, ?)", 
+    c.execute("INSERT INTO messages (sender, receiver, text, date, msg_type, file_url, is_read) VALUES (?, ?, ?, ?, ?, ?, 0)", 
               (data['sender'], data['receiver'], data['text'], now, msg_type, file_url))
     conn.commit()
     conn.close()
     return jsonify({"success": True})
+
+@app.route('/api/mark_read', methods=['POST'])
+def mark_read():
+    data = request.json
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("UPDATE messages SET is_read=1 WHERE receiver=? AND sender=?", (data['user'], data['contact']))
+    conn.commit()
+    conn.close()
+    return jsonify({"success": True})
+
+@app.route('/api/check_new_messages/<username>')
+def check_new_messages(username):
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("SELECT COUNT(*) FROM messages WHERE receiver=? AND is_read=0", (username,))
+    count = c.fetchone()[0]
+    conn.close()
+    return jsonify({"new_count": count})
 
 @app.route('/api/transactions/<username>')
 def get_transactions(username):
@@ -343,17 +344,13 @@ def buy_phone():
     c = conn.cursor()
     c.execute("SELECT phone, phone_price FROM users WHERE username=?", (data['seller'],))
     seller = c.fetchone()
-    
     c.execute("SELECT balance FROM users WHERE username=?", (data['buyer'],))
     buyer = c.fetchone()
     
     if buyer['balance'] >= seller['phone_price']:
         now = datetime.datetime.now().strftime("%d.%m.%Y %H:%M")
-        # Списание у покупателя
         c.execute("UPDATE users SET balance = balance - ?, phone = ? WHERE username=?", (seller['phone_price'], seller['phone'], data['buyer']))
-        # Начисление продавцу
         c.execute("UPDATE users SET balance = balance + ?, phone='', phone_for_sale=0, phone_price=0 WHERE username=?", (seller['phone_price'], data['seller']))
-        
         c.execute("INSERT INTO transactions (username, description, amount, date) VALUES (?, ?, ?, ?)", (data['buyer'], f"Покупка номера у {data['seller']}", -seller['phone_price'], now))
         c.execute("INSERT INTO transactions (username, description, amount, date) VALUES (?, ?, ?, ?)", (data['seller'], f"Продажа номера {data['buyer']}", seller['phone_price'], now))
         conn.commit()
