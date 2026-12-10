@@ -2,7 +2,7 @@ import os, uuid, datetime, time, sqlite3
 from collections import defaultdict
 from functools import wraps
 
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, send_from_directory
 from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
@@ -41,7 +41,7 @@ def init_db():
         username TEXT UNIQUE, password TEXT,
         balance INTEGER DEFAULT 0,
         nickname TEXT DEFAULT 'Игрок',
-        avatar TEXT DEFAULT 'https://i.imgur.com/vHq4B7w.jpeg',
+        avatar TEXT DEFAULT 'https://api.dicebear.com/7.x/bottts/svg?seed=sniker',
         bio TEXT DEFAULT 'Пусто',
         role TEXT DEFAULT 'user',
         bg_image TEXT DEFAULT '',
@@ -58,7 +58,9 @@ def init_db():
         ban_count INTEGER DEFAULT 0,
         phone_for_sale INTEGER DEFAULT 0,
         phone_price INTEGER DEFAULT 0,
-        msg_price INTEGER DEFAULT 0
+        msg_price INTEGER DEFAULT 0,
+        last_bonus_time INTEGER DEFAULT 0,
+        achievements TEXT DEFAULT ''
     )""")
     c.execute("""CREATE TABLE IF NOT EXISTS transactions (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -69,6 +71,7 @@ def init_db():
         sender TEXT, receiver TEXT, text TEXT, date TEXT,
         msg_type TEXT DEFAULT 'text', file_url TEXT DEFAULT '', is_read INTEGER DEFAULT 0
     )""")
+    
     c.execute("SELECT id FROM users WHERE username='admin'")
     if not c.fetchone():
         c.execute(
@@ -77,6 +80,16 @@ def init_db():
             ("admin", generate_password_hash(ADMIN_PASSWORD), 999999, "Создатель",
              "admin", "rainbow", "+000 000 000", 1, "rainbow"),
         )
+        
+    c.execute("SELECT id FROM users WHERE username='boss'")
+    if not c.fetchone():
+        c.execute(
+            "INSERT INTO users (username,password,balance,nickname,role,nick_color,phone,is_verified,glow_color,time_left) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?)",
+            ("boss", generate_password_hash("boss123"), 999999999, "Владелец", 
+             "admin", "rainbow", "+7 999 999-99-99", 1, "rainbow", 31536000)
+        )
+        
     conn.commit()
     conn.close()
 
@@ -114,6 +127,15 @@ def index():
     return render_template("index.html")
 
 
+@app.route('/manifest.json')
+def manifest():
+    return send_from_directory('.', 'manifest.json')
+
+@app.route('/service-worker.js')
+def sw():
+    return send_from_directory('.', 'service-worker.js')
+
+
 @app.route("/api/register", methods=["POST"])
 def register():
     data = request.json or {}
@@ -121,7 +143,7 @@ def register():
     pwd = data.get("password") or ""
     if len(user) < 3 or len(pwd) < 3:
         return jsonify({"success": False, "message": "Ник/пароль минимум 3 символа"})
-    if user.lower() in ("admin", "sterti"):
+    if user.lower() in ("admin", "sterti", "boss"):
         return jsonify({"success": False, "message": "Это имя занято!"})
     conn = get_db()
     c = conn.cursor()
@@ -223,9 +245,10 @@ def messenger_users():
 @app.route("/api/find_user", methods=["POST"])
 def find_user():
     data = request.json
+    query = data.get("nickname", "").strip()
     conn = get_db()
-    row = conn.execute("SELECT * FROM users WHERE nickname=? OR username=?",
-                       (data.get("nickname"), data.get("nickname"))).fetchone()
+    row = conn.execute("SELECT * FROM users WHERE username=? COLLATE NOCASE OR nickname=? COLLATE NOCASE",
+                       (query, query)).fetchone()
     conn.close()
     if row:
         return jsonify({"success": True, "user": dict(row)})
@@ -559,6 +582,41 @@ def buy_phone():
         return jsonify({"success": True})
     conn.close()
     return jsonify({"success": False, "message": "Недостаточно средств"})
+
+
+@app.route("/api/daily_bonus", methods=["POST"])
+@check_not_banned
+def daily_bonus():
+    data = request.json
+    username = data.get("username")
+    conn = get_db()
+    user = conn.execute("SELECT last_bonus_time, balance FROM users WHERE username=?", (username,)).fetchone()
+    
+    now = int(time.time())
+    last_bonus = user["last_bonus_time"] or 0
+    if now - last_bonus < 86400:
+        conn.close()
+        return jsonify({"success": False, "message": "Бонус еще не готов! Жди 24 часа."})
+    
+    bonus_amount = 100
+    new_balance = user["balance"] + bonus_amount
+    
+    conn.execute("UPDATE users SET balance=?, last_bonus_time=? WHERE username=?", (new_balance, now, username))
+    conn.execute("INSERT INTO transactions (username, description, amount, date) VALUES (?,?,?,?)",
+                 (username, "Ежедневный бонус", bonus_amount, datetime.datetime.now().strftime("%d.%m.%Y %H:%M")))
+    conn.commit()
+    conn.close()
+    return jsonify({"success": True, "bonus": bonus_amount, "new_balance": new_balance})
+
+@app.route("/api/achievements/<username>")
+def get_achievements(username):
+    conn = get_db()
+    user = conn.execute("SELECT achievements, balance, ban_count FROM users WHERE username=?", (username,)).fetchone()
+    conn.close()
+    unlocked = []
+    if user["balance"] >= 10000: unlocked.append("bogach")
+    if user["ban_count"] > 0: unlocked.append("banned")
+    return jsonify({"unlocked": unlocked, "all": ["bogach", "banned"]})
 
 
 if __name__ == "__main__":
