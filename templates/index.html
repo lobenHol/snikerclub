@@ -1,266 +1,283 @@
 <!DOCTYPE html>
+{% raw %}
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Snikerclub - Снежный</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Snikerclub - Новогодний</title>
+<link rel="manifest" href="/manifest.json">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>❄️</text></svg>">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { background: #0e1621; color: #e1e1e1; font-family: 'Montserrat', sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; overflow-x: hidden; padding: 40px 20px; }
-#snow-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
-.snowflake { position: absolute; top: -10px; background: rgba(255, 255, 255, 0.7); border-radius: 50%; animation: fall linear infinite; box-shadow: 0 0 8px rgba(255,255,255,0.4); }
-@keyframes fall { 0%{transform: translateY(-10vh) translateX(0);} 100%{transform: translateY(110vh) translateX(50px); opacity: 0;} }
-h1 { font-weight: 700; font-size: 32px; color: #fff; margin-bottom: 25px; letter-spacing: 1px; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
-.container { width: 100%; max-width: 1000px; z-index: 1; }
-.balance-card { text-align: center; font-size: 24px; font-weight: 600; background: #17212b; padding: 20px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); margin-bottom: 30px; box-shadow: 0 8px 24px rgba(0,0,0,0.3); color: #fff; }
-.tabs { display: flex; gap: 10px; margin-bottom: 25px; flex-wrap: wrap; justify-content: center; }
-.tab-btn { background: transparent; border: 1px solid rgba(255,255,255,0.1); padding: 12px 24px; color: #8b9eb0; cursor: pointer; font-weight: 500; font-size: 14px; transition: all 0.3s ease; border-radius: 12px; }
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { background: #0e1621; color: #e1e1e1; font-family: 'Inter', sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; overflow-x: hidden; padding: 20px; }
+
+/* --- КРАСНАЯ ПОДЦВЕТКА --- */
+h1 { font-weight: 700; font-size: 32px; color: #fff; text-align: center; letter-spacing: -0.5px; margin-bottom: 10px; text-shadow: 0 0 10px rgba(255, 75, 75, 0.5); }
+.balance-card { text-align: center; font-size: 24px; font-weight: 600; background: linear-gradient(135deg, #2d1b1e, #17212b); padding: 20px; border-radius: 20px; border: 1px solid rgba(255, 75, 75, 0.2); box-shadow: 0 8px 32px rgba(255, 75, 75, 0.15); color: #fff; position: relative; overflow: hidden; }
+.balance-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background: linear-gradient(90deg, transparent, #ff4b4b, transparent); }
+
+/* Вкладки */
+.tabs { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; justify-content: center; }
+.tab-btn { background: transparent; border: 1px solid rgba(255,255,255,0.1); padding: 12px 24px; color: #8b9eb0; cursor: pointer; font-weight: 600; font-size: 14px; transition: all 0.3s ease; border-radius: 12px; font-family: 'Inter', sans-serif; }
 .tab-btn:hover { background: rgba(255,255,255,0.05); color: #fff; }
-.tab-btn.active { background: #2b5278; color: #fff; border-color: #2b5278; font-weight: 600; box-shadow: 0 4px 15px rgba(43, 82, 120, 0.4); }
-.tab-content { display: none; background: #17212b; border: 1px solid rgba(255,255,255,0.05); padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
-.tab-content.active { display: block; animation: fadeIn 0.4s ease; }
+.tab-btn.active { background: #ff4b4b; color: #fff; border-color: #ff4b4b; box-shadow: 0 4px 15px rgba(255, 75, 75, 0.4); }
+
+/* Контент вкладок */
+.tab-content { display: none; background: #17212b; border: 1px solid rgba(255,255,255,0.05); padding: 30px; border-radius: 24px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); animation: fadeIn 0.3s ease; width: 100%; }
+.tab-content.active { display: block; }
 @keyframes fadeIn { from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
-.panel { background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.05); padding: 25px; border-radius: 16px; margin-bottom: 25px; }
-input, select { padding: 14px; margin-bottom: 15px; background: #0e1621; color: #fff; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; width: 100%; font-family: 'Montserrat', sans-serif; font-size: 14px; outline: none; transition: border 0.3s; }
-input:focus, select:focus { border-color: #5288c1; }
-button { background: #5288c1; color: #fff; border: none; padding: 14px 24px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 14px; transition: all 0.2s ease; font-family: 'Montserrat', sans-serif; }
-button:hover { background: #6497cd; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(82, 136, 193, 0.3); }
-.tariffs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
-.card { background: #0e1621; border: 1px solid rgba(255,255,255,0.05); padding: 25px; border-radius: 16px; cursor: pointer; transition: all 0.3s ease; }
-.card:hover { border-color: #5288c1; transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
-.card h4 { color: #fff; margin: 0 0 10px 0; font-size: 18px; font-weight: 600; }
+
+/* Панели и формы */
+.panel { background: rgba(0,0,0,0.15); border: 1px solid rgba(255,255,255,0.05); padding: 25px; border-radius: 20px; margin-bottom: 20px; }
+input, select { padding: 16px; margin-bottom: 15px; background: #0e1621; color: #fff; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; width: 100%; font-family: 'Inter', sans-serif; font-size: 15px; outline: none; transition: all 0.2s; }
+input:focus, select:focus { border-color: #ff4b4b; box-shadow: 0 0 0 3px rgba(255, 75, 75, 0.2); }
+button { background: #ff4b4b; color: #fff; border: none; padding: 16px 24px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 15px; transition: all 0.2s ease; font-family: 'Inter', sans-serif; }
+button:active { transform: scale(0.98); }
+button:hover { background: #ff6b6b; }
+
+/* Сетка и карточки */
+.tariffs { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+.card { background: #0e1621; border: 1px solid rgba(255,255,255,0.05); padding: 20px; border-radius: 16px; cursor: pointer; transition: all 0.3s ease; }
+.card:hover { border-color: #ff4b4b; transform: translateY(-3px); box-shadow: 0 10px 20px rgba(255, 75, 75, 0.2); }
+.card h4 { color: #fff; margin-bottom: 8px; font-size: 18px; }
 .card p { color: #8b9eb0; font-size: 14px; margin-bottom: 15px; }
-.card strong { color: #5288c1; font-size: 22px; display: block; }
-.profile-header { display: flex; align-items: center; gap: 25px; padding: 25px; border-radius: 20px; background: #0e1621; border: 1px solid rgba(255,255,255,0.05); }
-.big-avatar { width: 110px; height: 110px; border-radius: 50%; background: #17212b; display: flex; justify-content: center; align-items: center; font-size: 60px; border: 3px solid #2b5278; overflow: hidden; box-shadow: 0 0 20px rgba(43, 82, 120, 0.3); }
+.card strong { color: #ff4b4b; font-size: 20px; display: block; }
+
+/* Профиль */
+.profile-header { display: flex; align-items: center; gap: 20px; padding: 25px; border-radius: 20px; background: linear-gradient(135deg, #2d1b1e, #17212b); border: 1px solid rgba(255, 75, 75, 0.1); }
+.big-avatar { width: 90px; height: 90px; border-radius: 50%; background: #0e1621; display: flex; justify-content: center; align-items: center; font-size: 50px; border: 3px solid #ff4b4b; overflow: hidden; box-shadow: 0 0 15px rgba(255, 75, 75, 0.4); flex-shrink: 0; }
 .big-avatar img { width: 100%; height: 100%; object-fit: cover; }
-.verified-badge { display: inline-flex; width: 22px; height: 22px; background: #5288c1; border-radius: 50%; align-items: center; justify-content: center; font-size: 12px; color: #fff; margin-left: 8px; font-weight: bold; }
-.chat-item { padding: 15px; cursor: pointer; border-radius: 12px; margin-bottom: 5px; transition: 0.2s; color: #e1e1e1; }
+.verified-badge { display: inline-flex; width: 20px; height: 20px; background: #ff4b4b; border-radius: 50%; align-items: center; justify-content: center; font-size: 12px; color: #fff; margin-left: 8px; font-weight: bold; }
+
+/* Мессенджер */
+.chat-item { padding: 15px; cursor: pointer; border-radius: 12px; margin-bottom: 5px; transition: 0.2s; display: flex; align-items: center; gap: 12px; }
 .chat-item:hover { background: rgba(255,255,255,0.05); }
-.chat-item.active { background: #2b5278; color: #fff; font-weight: 500; }
-.msg { max-width: 75%; padding: 12px 18px; border-radius: 16px; margin-bottom: 12px; font-size: 14px; line-height: 1.5; word-wrap: break-word; }
-.msg.user { background: #2b5278; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.chat-item.active { background: #2b1b1e; border-left: 4px solid #ff4b4b; }
+.msg { max-width: 80%; padding: 12px 18px; border-radius: 18px; margin-bottom: 10px; font-size: 15px; line-height: 1.5; word-wrap: break-word; position: relative; }
+.msg.user { background: #ff4b4b; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
 .msg.bot { background: #182533; color: #e1e1e1; align-self: flex-start; border-bottom-left-radius: 4px; }
-.msg-time { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 6px; text-align: right; }
-.notification-dot { position: absolute; top: 8px; right: 8px; width: 10px; height: 10px; background: #ff4b4b; border-radius: 50%; display: none; box-shadow: 0 0 10px #ff4b4b; }
-#timer-display { font-size: 36px; color: #5288c1; margin-top: 15px; display: none; font-weight: 700; font-family: monospace; }
+.msg-time { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 5px; text-align: right; }
+
+/* Снег */
+#snow-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
+.snowflake { position: absolute; top: -10px; background: rgba(255, 255, 255, 0.8); border-radius: 50%; animation: fall linear infinite; box-shadow: 0 0 8px rgba(255,255,255,0.5); }
+@keyframes fall { 0%{transform: translateY(-10vh) translateX(0);} 100%{transform: translateY(110vh) translateX(50px); opacity: 0;} }
+
+/* Анимации */
 @keyframes rainbow { 0%{color:#ff4b4b;} 20%{color:#ffaa00;} 40%{color:#4bff4b;} 60%{color:#4bffff;} 80%{color:#4b4bff;} 100%{color:#ff4bff;} }
 .rainbow-text { animation: rainbow 3s infinite linear; font-weight: 700; }
-#ban-screen { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0e1621; z-index: 10000; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-#ban-screen h1 { font-size: 64px; color: #ff4b4b; margin: 0; }
-.dancing-cats { font-size: 50px; animation: dance 1s infinite alternate; margin-top: 30px; }
-@keyframes dance { 0%{transform:rotate(-10deg) scale(1);} 100%{transform:rotate(10deg) scale(1.2);} }
-#login-screen { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0e1621; z-index: 10001; flex-direction: column; align-items: center; justify-content: center; }
-#login-screen h1 { color: #fff; font-size: 32px; margin-bottom: 30px; }
-#login-screen input { padding: 16px; font-size: 16px; width: 320px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: #17212b; color: #fff; text-align: center; margin-bottom: 15px; }
+.notification-dot { position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; background: #ff4b4b; border-radius: 50%; box-shadow: 0 0 10px #ff4b4b; }
+#timer-display { font-size: 32px; color: #ff4b4b; margin-top: 10px; font-weight: 700; font-family: monospace; letter-spacing: 2px; }
+
+/* --- МОБИЛЬНАЯ ВЕРСИЯ --- */
+@media (max-width: 768px) {
+    body { padding: 10px; padding-bottom: 80px; }
+    .tab-content { padding: 15px; border-radius: 16px; }
+    .tabs { position: fixed; bottom: 0; left: 0; right: 0; background: #17212b; border-top: 1px solid rgba(255,255,255,0.05); padding: 10px; display: flex; justify-content: space-around; z-index: 100; margin: 0; border-radius: 20px 20px 0 0; }
+    .tab-btn { border: none; padding: 10px; font-size: 12px; flex-direction: column; align-items: center; gap: 5px; background: transparent; flex: 1; }
+    .tab-btn.active { background: rgba(255, 75, 75, 0.15); box-shadow: none; color: #ff4b4b; }
+    .chat-layout { flex-direction: column; height: auto; }
+    .chat-list { height: 300px; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .chat-window { height: 500px; }
+    .profile-header { flex-direction: column; text-align: center; }
+}
 </style>
 </head>
 <body>
 <div id="snow-container"></div>
 <div id="ban-screen">
-<h1>ТЫ ЗАБАНЕН</h1>
-<p style="color:#8b9eb0; margin-top:10px;">Администратор заблокировал твой доступ и обнулил баланс.</p>
-<div class="dancing-cats">🐱🕺 🐱💃</div>
-<button onclick="openBanAppeal()" style="margin-top:30px;">Написать Админу (Разбан)</button>
+    <h1>ТЫ ЗАБАНЕН</h1>
+    <p style="color:#8b9eb0; margin-top:10px;">Администратор заблокировал твой доступ и обнулил баланс.</p>
+    <div class="dancing-cats" style="font-size:50px; margin:30px 0; animation: dance 1s infinite alternate;">🐱🕺 🐱💃</div>
+    <button onclick="openBanAppeal()" style="margin-top:20px;">Написать Админу (Разбан)</button>
 </div>
 
 <div id="login-screen">
-<h1>Вход в Snikerclub</h1>
-<input type="text" id="login-username" placeholder="Ваш Ник">
-<input type="password" id="login-password" placeholder="Ваш Пароль">
-<button onclick="loginUser()" style="margin-top:20px; padding:15px 40px; font-size:16px; width:320px;">Войти / Зарегистрироваться</button>
-<p id="login-error" style="color:#ff4b4b; margin-top:15px;"></p>
+    <h1>Вход в Snikerclub</h1>
+    <input type="text" id="login-username" placeholder="Ваш Ник">
+    <input type="password" id="login-password" placeholder="Ваш Пароль">
+    <button onclick="loginUser()" style="margin-top:20px; width:100%;">Войти / Зарегистрироваться</button>
+    <p id="login-error" style="color:#ff4b4b; margin-top:15px; text-align:center;"></p>
 </div>
 
-<h1>Snikerclub</h1>
 <div class="container">
-<div class="balance-card">Баланс: <span id="balance-value">0</span> ₽</div>
+    <h1>Snikerclub</h1>
+    <div class="balance-card">Баланс: <span id="balance-value">0</span> ₽</div>
 
-<div class="tabs">
-<button class="tab-btn active" onclick="openTab('profile')" id="tab-profile">👤 Профиль</button>
-<button class="tab-btn" onclick="openTab('messenger')" id="tab-messenger" style="position:relative;">📩 Мессенджер <span id="notif-dot" class="notification-dot"></span></button>
-<button class="tab-btn" onclick="openTab('games')" id="tab-games">🎮 Игры</button>
-<button class="tab-btn" onclick="openTab('shop')" id="tab-shop">🛒 Магазин</button>
-<button class="tab-btn" onclick="openTab('market')" id="tab-market">🏪 Маркет</button>
-<button class="tab-btn" onclick="openTab('settings')" id="tab-settings">⚙️ Настройки</button>
+    <div class="tabs" id="main-tabs">
+        <button class="tab-btn active" onclick="openTab('profile')" id="tab-profile">👤<br>Профиль</button>
+        <button class="tab-btn" onclick="openTab('messenger')" id="tab-messenger" style="position:relative;">📩<br>Чаты<span id="notif-dot" class="notification-dot" style="display:none;"></span></button>
+        <button class="tab-btn" onclick="openTab('games')" id="tab-games">🎮<br>Игры</button>
+        <button class="tab-btn" onclick="openTab('shop')" id="tab-shop">🛒<br>Магазин</button>
+        <button class="tab-btn" onclick="openTab('market')" id="tab-market">🏪<br>Маркет</button>
+        <button class="tab-btn" onclick="openTab('settings')" id="tab-settings">⚙️<br>Настройки</button>
+    </div>
+
+    <div id="profile" class="tab-content active">
+        <div class="panel" style="padding:0; background:none; border:none;">
+            <div id="profile-view" class="profile-header">
+                <div class="big-avatar" id="p-avatar"><img src="https://api.dicebear.com/7.x/bottts/svg?seed=sniker"></div>
+                <div style="flex:1;">
+                    <h2 id="p-nickname" style="margin:0; font-size:24px;">Игрок</h2>
+                    <p id="p-role" style="margin:5px 0; color:#8b9eb0; font-size:14px;">Роль: Игрок</p>
+                    <p id="p-phone" style="margin:5px 0; color:#ff4b4b; font-weight:bold;"></p>
+                    <p id="p-balance" style="margin:5px 0; color:#4bff4b; font-weight:bold;"></p>
+                    <p id="p-stats" style="margin:5px 0; color:#ff4b4b; font-size:13px;"></p>
+                    <div id="timer-display" style="display:none;">00:00:00</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="panel">
+            <h3 style="margin-bottom:15px; font-size:18px;">🎁 Ежедневный бонус</h3>
+            <button onclick="claimBonus()" style="width:100%; background: linear-gradient(90deg, #4bff4b, #00aa00); color:#000; font-weight:bold;">Забрать 100 ₽</button>
+        </div>
+
+        <div class="panel">
+            <h3 style="margin-bottom:15px; font-size:18px;">🏆 Достижения</h3>
+            <div id="achievements-list" style="display:flex; gap:10px; flex-wrap:wrap;"></div>
+        </div>
+
+        <div class="panel">
+            <h3 style="margin-bottom:15px; font-size:18px;">Редактировать профиль</h3>
+            <input type="text" id="edit-nickname" placeholder="Ваш никнейм">
+            <input type="text" id="edit-bio" placeholder="О себе">
+            <input type="text" id="edit-avatar-url" placeholder="Ссылка на аватарку (URL)">
+            <button onclick="saveProfile()" style="width:100%;">Сохранить изменения</button>
+        </div>
+    </div>
+    <div id="messenger" class="tab-content">
+        <div class="chat-layout" style="display:flex; gap:20px;">
+            <div class="chat-list" style="flex:1; background:#0e1621; border-radius:16px; padding:15px; border:1px solid rgba(255,255,255,0.05); overflow-y:auto;">
+                <h4 style="margin-bottom:15px;">Поиск по нику</h4>
+                <input type="text" id="search-user-input" placeholder="Введите ник...">
+                <button onclick="searchUser()" style="width:100%; margin-bottom:15px;">Найти</button>
+                <div id="pinned-chats" style="margin-bottom:15px; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:15px;">
+                    <div class="chat-item active" onclick="openMessengerChat('admin','👑 Администратор',0)"><b>👑 Админ</b></div>
+                    <div class="chat-item" onclick="openMessengerChat('support','🤖 ИИ Поддержка',0)"><b>🤖 ИИ Поддержка</b></div>
+                </div>
+                <div id="all-contacts"></div>
+            </div>
+            <div class="chat-window" style="flex:2; background:#0e1621; border-radius:16px; display:flex; flex-direction:column; border:1px solid rgba(255,255,255,0.05); overflow:hidden;">
+                <div style="padding:20px; background:#17212b; border-bottom:1px solid rgba(255,255,255,0.05); font-weight:bold; color:#fff; display:flex; justify-content:space-between;">
+                    <span id="chat-with-name">Выберите чат</span>
+                    <span id="chat-with-price" style="font-size:12px; color:#ffaa00;"></span>
+                </div>
+                <div id="messenger-messages" style="flex:1; padding:20px; overflow-y:auto; display:flex; flex-direction:column; background: #0a1118;"></div>
+                <div style="display:flex; padding:15px; background:#17212b; border-top:1px solid rgba(255,255,255,0.05); gap:8px; align-items:center;">
+                    <input type="text" id="messenger-input-field" placeholder="Написать..." onkeypress="if(event.key==='Enter') sendMessengerMessage()" style="flex:1; margin:0; padding:12px; background:#0e1621; border:1px solid rgba(255,255,255,0.1); border-radius:10px; color:#fff;">
+                    <button onclick="sendMessengerMessage()" style="padding:12px 20px;">✉️</button>
+                    <button onclick="sendVoice()" style="background:#2b5278; padding:12px 20px;">🎤</button>
+                    <label for="file-upload" style="background:#2b5278; color:#fff; padding:12px 20px; border-radius:12px; cursor:pointer; font-weight:bold; text-align:center;">📎</label>
+                    <input id="file-upload" type="file" style="display:none;" onchange="sendFile(this)">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="games" class="tab-content">
+        <h3 style="margin-bottom:20px;">Мини-Игры</h3>
+        <div class="tariffs">
+            <div class="card" onclick="openCase(50)"><h4>Кейс 50 ₽</h4><p>95% → 25 ₽ / 5% → 100 ₽</p><strong>50 ₽</strong></div>
+            <div class="card" onclick="openCase(100)"><h4>Кейс 100 ₽</h4><p>90% → 69 ₽ / 10% → 169 ₽</p><strong>100 ₽</strong></div>
+            <div class="card" onclick="openCase(200)"><h4>Кейс 200 ₽</h4><p>Шанс 0.5% на номер</p><strong>200 ₽</strong></div>
+        </div>
+        <div id="case-result" style="text-align:center; font-size:24px; margin-top:20px; font-weight:bold; color:#ff4b4b;"></div>
+        
+        <h3 style="margin-top:30px; margin-bottom:15px;">Минер (Макс 1 000 000 ₽)</h3>
+        <div style="margin-bottom:15px; display:flex; gap:10px;">
+            <input type="number" id="miner-bet" placeholder="Ставка" min="5" max="1000000" style="margin:0;">
+            <button onclick="startMiner()">Начать</button>
+        </div>
+        <div id="miner-grid" style="display:grid; grid-template-columns:repeat(5, 1fr); gap:5px; max-width: 350px;"></div>
+        <div style="margin-top:15px;">
+            <button id="miner-cashout" onclick="cashoutMiner()" style="display:none;">💰 Забрать</button>
+            <p id="miner-result" style="font-weight:bold; color:#ff4b4b; margin-top:10px;"></p>
+        </div>
+
+        <h3 style="margin-top:30px; margin-bottom:15px;">Колесо Фортуны</h3>
+        <div style="text-align:center; position:relative; width:200px; height:200px; margin:0 auto 20px;">
+            <div id="wheel-visual" style="width:100%; height:100%; border-radius:50%; border:5px solid #ff4b4b; background: conic-gradient(#2b5278 0deg 45deg, #ff4b4b 45deg 90deg, #2b5278 90deg 135deg, #ffaa00 135deg 180deg, #2b5278 180deg 225deg, #4bff4b 225deg 270deg, #2b5278 270deg 315deg, #ff4b4b 315deg 360deg); transition: transform 3s cubic-bezier(0.25, 0.1, 0.25, 1);"></div>
+            <div style="position:absolute; top:-15px; left:50%; transform:translateX(-50%); font-size:30px; color:#ff4b4b;">🔻</div>
+        </div>
+        <button onclick="spinWheel()" style="display:block; margin:0 auto;">🎰 Крутить (10 ₽)</button>
+        <p id="wheel-result" style="font-weight:bold; margin-top:10px; color:#ff4b4b; text-align:center;"></p>
+    </div>
+    <div id="shop" class="tab-content">
+        <h3 style="margin-bottom:20px;">Тарифы</h3>
+        <div class="tariffs">
+            <div class="card" onclick="buyTime(72,60,'Базовый')"><h4>Базовый</h4><p>1 час</p><strong>72 ₽</strong></div>
+            <div class="card" onclick="buyTime(144,120,'Премиум')"><h4>Премиум</h4><p>2 часа</p><strong>144 ₽</strong></div>
+            <div class="card" onclick="buyTime(216,180,'VIP')"><h4>VIP</h4><p>3 часа</p><strong>216 ₽</strong></div>
+            <div class="card" onclick="buyTime(250,720,'Железный')"><h4>Железный</h4><p>12 часов</p><strong>250 ₽</strong></div>
+            <div class="card" onclick="buyTime(450,1440,'Алмазный')"><h4>Алмазный</h4><p>24 часа</p><strong>450 ₽</strong></div>
+            <div class="card" onclick="buyTime(5000,43800,'Ultimate')"><h4>🔥 Ultimate</h4><p>Месяц</p><strong>5000 ₽</strong></div>
+        </div>
+        <h3 style="margin-top:30px; margin-bottom:20px;">Привилегии</h3>
+        <div class="tariffs">
+            <div class="card" onclick="buyPrivilege('Новичок',15)"><h4>Новичок</h4><p>Цветной ник</p><strong>15 ₽</strong></div>
+            <div class="card" onclick="buyPrivilege('Профи',45)"><h4>Профи</h4><p>Свой канал</p><strong>45 ₽</strong></div>
+            <div class="card" onclick="buyPrivilege('Бог',50)"><h4>Бог</h4><p>Приоритет</p><strong>50 ₽</strong></div>
+            <div class="card" onclick="buyPrivilege('Цезарь',65)"><h4>Цезарь</h4><p>Максимум</p><strong>65 ₽</strong></div>
+        </div>
+    </div>
+
+    <div id="market" class="tab-content">
+        <h3 style="margin-bottom:20px;">🏪 Маркет номеров</h3>
+        <div id="market-list" class="tariffs"></div>
+    </div>
+
+    <div id="settings" class="tab-content">
+        <h3 style="margin-bottom:20px;">⚙️ Настройки</h3>
+        <div class="panel">
+            <h4 style="margin-bottom:15px;">Изменить ник</h4>
+            <input type="text" id="new-username" placeholder="Новый ник">
+            <button onclick="changeUsername()" style="width:100%;">Изменить</button>
+            <p id="change-msg" style="color:#ff4b4b; margin-top:10px;"></p>
+        </div>
+        <div class="panel" style="border-color:#ff4b4b;">
+            <button onclick="deleteAccount()" style="background:#ff4b4b; color:#fff; width:100%;">Удалить аккаунт</button>
+        </div>
+        <div class="panel"><button onclick="logout()" style="background:#555; width:100%;">Выйти</button></div>
+        
+        <div class="panel" style="border-color:#ff4b4b;">
+            <h4 style="color:#ff4b4b; margin-bottom:15px;">Командная строка (Админ)</h4>
+            <input type="text" id="console-input" placeholder="Введите команду...">
+            <button onclick="processConsole()" style="width:100%;">Выполнить</button>
+            <div id="admin-console" style="display:none; margin-top:20px;">
+                <input type="text" id="console-login" placeholder="Логин">
+                <input type="password" id="console-password" placeholder="Пароль">
+                <button onclick="loginAdmin()" style="width:100%;">Войти в админку</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="admin" class="tab-content" style="display:none;">
+        <h3 style="margin-bottom:20px;">👑 Админ-панель</h3>
+        <div class="panel">
+            <h4 style="margin-bottom:15px;">Игроки</h4>
+            <table style="width:100%; border-collapse:collapse; font-size:14px;">
+                <thead><tr style="border-bottom:1px solid rgba(255,255,255,0.1);"><th style="padding:10px;">Ник</th><th>Баланс</th><th>Статус</th><th>Действия</th></tr></thead>
+                <tbody id="users-body"></tbody>
+            </table>
+        </div>
+        <div class="panel">
+            <h4 style="margin-bottom:15px;">Управление</h4>
+            <input type="text" id="admin-target" placeholder="Ник игрока">
+            <input type="number" id="admin-amount" placeholder="Сумма">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <button onclick="giveMoney()">Дать деньги</button>
+                <button onclick="giveTime()">Дать время</button>
+                <button onclick="banUser()" style="background:#ff4b4b;">Бан</button>
+                <button onclick="unbanUser()" style="background:#4bff4b; color:#000;">Разбан</button>
+                <button onclick="pauseUser()" style="background:#ffaa00; color:#000;">Пауза</button>
+                <button onclick="resumeUser()" style="background:#00ff88; color:#000;">Снять паузу</button>
+            </div>
+        </div>
+    </div>
 </div>
 
-<div id="profile" class="tab-content active">
-<div class="panel">
-<div id="profile-view" class="profile-header">
-<div class="big-avatar" id="p-avatar"><img src="https://i.pinimg.com/736x/c6/9f/42/c69f42842cc26a53b04f513b591b8e3a.jpg" style="border-radius:50%;"></div>
-<div>
-<h2 id="p-nickname" style="margin:0; font-size:28px;">Игрок</h2>
-<p id="p-role" style="margin:5px 0; color:#8b9eb0; font-size:14px;">Роль: Игрок</p>
-<p id="p-phone" style="margin:5px 0; color:#5288c1; font-weight:bold; font-size:14px;"></p>
-<p id="p-balance" style="margin:5px 0; color:#4bff4b; font-weight:bold; font-size:14px;"></p>
-<p id="p-bio" style="margin:5px 0; font-style:italic; color:#8b9eb0; font-size:14px;"></p>
-<p id="p-stats" style="margin:5px 0; color:#ff4b4b; font-size:13px;"></p>
-<div id="timer-display">00:00:00</div>
-</div>
-</div>
-</div>
-<div class="panel">
-<h3 style="margin-bottom:15px; font-size:18px;">Мой номер</h3>
-<p id="my-phone" style="color:#5288c1; font-weight:bold; margin-bottom:15px;">Нет номера</p>
-<div id="phone-actions"></div>
-</div>
-<div class="panel">
-<h3 style="margin-bottom:15px; font-size:18px;">История пополнений / списаний</h3>
-<div id="transactions-list" style="max-height:300px; overflow-y:auto; font-size:14px;"></div>
-</div>
-<div class="panel">
-<h3 style="margin-bottom:15px; font-size:18px;">Редактировать профиль</h3>
-<input type="text" id="edit-nickname" placeholder="Ваш никнейм">
-<input type="text" id="edit-bio" placeholder="О себе">
-<input type="text" id="edit-bg" placeholder="Ссылка на фон (URL)">
-<input type="text" id="edit-avatar-url" placeholder="Ссылка на аватарку (URL)">
-<button onclick="saveProfile()">Сохранить</button>
-</div>
-</div>
-
-<div id="messenger" class="tab-content">
-<div style="display:flex; gap:20px; height:600px;">
-<div style="flex:1; background:#0e1621; border-radius:16px; padding:15px; border:1px solid rgba(255,255,255,0.05); overflow-y:auto;">
-<h4 style="margin-bottom:15px;">Поиск по нику</h4>
-<input type="text" id="search-user-input" placeholder="Введите ник...">
-<button onclick="searchUser()" style="width:100%; margin-bottom:15px;">Найти / Добавить</button>
-<div id="pinned-chats">
-<div class="chat-item active" onclick="openMessengerChat('admin','👑 Администратор',0)"><b>👑 Админ</b></div>
-<div class="chat-item" onclick="openMessengerChat('support','🤖 ИИ Поддержка',0)"><b>🤖 ИИ Поддержка</b></div>
-</div>
-<div id="all-contacts"></div>
-</div>
-<div style="flex:2; background:#0e1621; border-radius:16px; display:flex; flex-direction:column; border:1px solid rgba(255,255,255,0.05); overflow:hidden;">
-<div style="padding:20px; background:#17212b; border-bottom:1px solid rgba(255,255,255,0.05); font-weight:bold; color:#fff; display:flex; justify-content:space-between;">
-<span id="chat-with-name">Выберите чат</span>
-<span id="chat-with-price" style="font-size:12px; color:#ffaa00;"></span>
-</div>
-<div id="messenger-messages" style="flex:1; padding:20px; overflow-y:auto; display:flex; flex-direction:column;"></div>
-<div style="display:flex; padding:15px; background:#17212b; border-top:1px solid rgba(255,255,255,0.05); gap:10px;">
-<input type="text" id="messenger-input-field" placeholder="Написать..." onkeypress="if(event.key==='Enter') sendMessengerMessage()" style="flex:1; margin:0; padding:12px; background:#0e1621; border:1px solid rgba(255,255,255,0.1); border-radius:8px; color:#fff;">
-<button onclick="sendMessengerMessage()">Отправить</button>
-<button onclick="sendVoice()" style="background:#ff00ff; color:#fff;">🎤</button>
-<label for="file-upload" style="background:#555; color:#fff; padding:14px 20px; border-radius:10px; cursor:pointer; font-weight:bold;">📎</label>
-<input id="file-upload" type="file" style="display:none;" onchange="sendFile(this)">
-</div>
-</div>
-</div>
-</div>
-
-<div id="games" class="tab-content">
-<h3 style="margin-bottom:20px;">Мини-Игры</h3>
-<div class="tariffs">
-<div class="card" onclick="openCase(50)"><h4>Кейс 50 ₽</h4><p>95% → 25 ₽ / 5% → 100 ₽</p><strong>50 ₽</strong></div>
-<div class="card" onclick="openCase(100)"><h4>Кейс 100 ₽</h4><p>90% → 69 ₽ / 10% → 169 ₽</p><strong>100 ₽</strong></div>
-<div class="card" onclick="openCase(200)"><h4>Кейс 200 ₽</h4><p>Шанс 0.5% на номер +1488...</p><strong>200 ₽</strong></div>
-</div>
-<div id="case-result" style="text-align:center; font-size:24px; margin-top:20px; font-weight:bold; color:#5288c1;"></div>
-<h3 style="margin-top:30px; margin-bottom:15px;">Минер (Макс 1 000 000 ₽)</h3>
-<div style="margin-bottom:15px;">
-<input type="number" id="miner-bet" placeholder="Ставка" min="5" max="1000000" style="width:200px; padding:12px;">
-<button onclick="startMiner()">Начать</button>
-</div>
-<div id="miner-grid" style="display:grid; grid-template-columns:repeat(5,60px); gap:5px;"></div>
-<div style="margin-top:15px;">
-<button id="miner-cashout" onclick="cashoutMiner()" style="display:none;">💰 Забрать</button>
-<p id="miner-result" style="font-weight:bold; color:#5288c1; margin-top:10px;"></p>
-</div>
-<h3 style="margin-top:30px; margin-bottom:15px;">Колесо Фортуны</h3>
-<div>
-<button onclick="spinWheel()">🎰 Крутить (10 ₽)</button>
-<p id="wheel-result" style="font-weight:bold; margin-top:10px; color:#5288c1;"></p>
-</div>
-</div>
-
-<div id="shop" class="tab-content">
-<h3 style="margin-bottom:20px;">Тарифы</h3>
-<div class="tariffs">
-<div class="card" onclick="buyTime(72,60,'Базовый')"><h4>Базовый</h4><p>1 час</p><strong>72 ₽</strong></div>
-<div class="card" onclick="buyTime(144,120,'Премиум')"><h4>Премиум</h4><p>2 часа</p><strong>144 ₽</strong></div>
-<div class="card" onclick="buyTime(216,180,'VIP')"><h4>VIP</h4><p>3 часа</p><strong>216 ₽</strong></div>
-<div class="card" onclick="buyTime(250,720,'Железный')"><h4>Железный</h4><p>12 часов</p><strong>250 ₽</strong></div>
-<div class="card" onclick="buyTime(450,1440,'Алмазный')"><h4>Алмазный</h4><p>24 часа</p><strong>450 ₽</strong></div>
-<div class="card" onclick="buyTime(5000,43800,'Ultimate')"><h4>🔥 Ultimate</h4><p>Месяц</p><strong>5000 ₽</strong></div>
-</div>
-<h3 style="margin-top:30px; margin-bottom:20px;">Привилегии</h3>
-<div class="tariffs">
-<div class="card" onclick="buyPrivilege('Новичок',15)"><h4>Новичок</h4><p>Цветной ник</p><strong>15 ₽</strong></div>
-<div class="card" onclick="buyPrivilege('Профи',45)"><h4>Профи</h4><p>Свой канал</p><strong>45 ₽</strong></div>
-<div class="card" onclick="buyPrivilege('Бог',50)"><h4>Бог</h4><p>Приоритет</p><strong>50 ₽</strong></div>
-<div class="card" onclick="buyPrivilege('Цезарь',65)"><h4>Цезарь</h4><p>Максимум</p><strong>65 ₽</strong></div>
-</div>
-</div>
-
-<div id="market" class="tab-content">
-<h3 style="margin-bottom:20px;">🏪 Маркет номеров</h3>
-<div id="market-list" class="tariffs"></div>
-</div>
-
-<div id="settings" class="tab-content">
-<h3 style="margin-bottom:20px;">⚙️ Настройки</h3>
-<div class="panel">
-<h4 style="margin-bottom:15px;">Изменить ник</h4>
-<input type="text" id="new-username" placeholder="Новый ник">
-<button onclick="changeUsername()">Изменить</button>
-<p id="change-msg" style="color:#5288c1; margin-top:10px;"></p>
-</div>
-<div class="panel" style="border-color:#ff4b4b;">
-<h4 style="color:#ff4b4b; margin-bottom:15px;">Опасная зона</h4>
-<button onclick="deleteAccount()" style="background:#ff4b4b; color:#fff;">Удалить аккаунт</button>
-</div>
-<div class="panel"><button onclick="logout()" style="background:#555;">Выйти</button></div>
-<div class="panel" style="border-color:#5288c1;">
-<h4 style="color:#5288c1; margin-bottom:15px;">Командная строка (Админ)</h4>
-<input type="text" id="console-input" placeholder="Введите команду...">
-<button onclick="processConsole()">Выполнить</button>
-<div id="admin-console" style="display:none; margin-top:20px;">
-<input type="text" id="console-login" placeholder="Логин">
-<input type="password" id="console-password" placeholder="Пароль">
-<button onclick="loginAdmin()">Войти в админку</button>
-</div>
-</div>
-</div>
-
-<div id="admin" class="tab-content" style="display:none;">
-<h3 style="margin-bottom:20px;">👑 Админ-панель</h3>
-<h4 style="margin-bottom:15px;">Слежка за игроками</h4>
-<table style="width:100%; border-collapse:collapse; font-size:14px;">
-<thead><tr style="border-bottom:1px solid rgba(255,255,255,0.1);"><th>Ник</th><th>Баланс</th><th>Время</th><th>Статус</th><th>Действия</th></tr></thead>
-<tbody id="users-body"></tbody>
-</table>
-<h4 style="margin-top:20px; margin-bottom:15px;">Управление</h4>
-<input type="text" id="admin-target" placeholder="Ник игрока">
-<input type="number" id="admin-amount" placeholder="Сумма / Время">
-<button onclick="giveMoney()">Выдать деньги</button>
-<button onclick="resetBalance()">Обнулить баланс</button>
-<button onclick="giveTime()">Дать время (+1 час)</button>
-<button onclick="banUser()">Бан</button>
-<button onclick="unbanUser()">Разбан</button>
-<h4 style="margin-top:20px; margin-bottom:15px;">Выдать роль</h4>
-<select id="role-select">
-<option value="user">Игрок</option>
-<option value="support">Поддержка</option>
-<option value="moder">Модератор</option>
-<option value="zam">Зам Админа</option>
-</select>
-<button onclick="giveRole()">Выдать роль</button>
-<h4 style="margin-top:20px; margin-bottom:15px;">Верификация</h4>
-<button onclick="setVerify(1)">Выдать галочку</button>
-<button onclick="setVerify(0)">Убрать галочку</button>
-<h4 style="margin-top:20px; margin-bottom:15px;">Свечение профиля</h4>
-<input type="text" id="glow-color" placeholder="#00ffff">
-<button onclick="setGlow()">Установить</button>
-<h4 style="margin-top:20px; margin-bottom:15px;">Выдать номер</h4>
-<input type="text" id="phone-value" placeholder="Номер">
-<button onclick="setPhone()">Выдать</button>
-<h4 style="margin-top:20px; margin-bottom:15px;">Стоимость ЛС</h4>
-<input type="number" id="msg-price-val" placeholder="Цена 1–10000">
-<button onclick="setMsgPrice()">Установить</button>
-</div>
-</div>
 <audio id="alarm-sound" src="https://actions.google.com/sounds/v1/alarms/digital_watch_alarm_long.ogg" loop></audio>
 <audio id="msg-sound" src="https://actions.google.com/sounds/v1/cartoon/pop.ogg"></audio>
 <script>
@@ -275,15 +292,14 @@ if (snowContainer) {
     setInterval(() => {
         const flake = document.createElement('div');
         flake.className = 'snowflake';
-        const size = Math.random() * 2 + 1;
-        flake.style.width = size + 'px';
-        flake.style.height = size + 'px';
+        const size = Math.random() * 3 + 1;
+        flake.style.width = size + 'px'; flake.style.height = size + 'px';
         flake.style.left = Math.random() * 100 + 'vw';
         flake.style.animationDuration = (Math.random() * 5 + 5) + 's';
-        flake.style.opacity = Math.random() * 0.5 + 0.3;
+        flake.style.opacity = Math.random() * 0.8 + 0.2;
         snowContainer.appendChild(flake);
         setTimeout(() => flake.remove(), 10000);
-    }, 250);
+    }, 200);
 }
 
 if (username) { document.getElementById('login-screen').style.display='none'; updateBalance(); }
@@ -300,18 +316,13 @@ setInterval(() => {
     if (!username) return;
     fetch('/api/balance/'+username).then(r=>r.json()).then(d => {
         if (d.is_banned === 1) {
-            if (document.getElementById('ban-screen').style.display !== 'flex') {
-                document.getElementById('ban-screen').style.display = 'flex';
-            }
+            document.getElementById('ban-screen').style.display = 'flex';
             document.querySelector('.container').style.pointerEvents = 'none';
             document.querySelector('.container').style.filter = 'blur(6px)';
         } else {
-            if (document.getElementById('ban-screen').style.display === 'flex') {
-                document.getElementById('ban-screen').style.display = 'none';
-                document.querySelector('.container').style.pointerEvents = '';
-                document.querySelector('.container').style.filter = '';
-                updateBalance();
-            }
+            document.getElementById('ban-screen').style.display = 'none';
+            document.querySelector('.container').style.pointerEvents = '';
+            document.querySelector('.container').style.filter = '';
         }
     });
 }, 3000);
@@ -325,13 +336,8 @@ function loginUser() {
         if (data.success) {
             localStorage.setItem('sniker_username', u);
             username = u;
-            if (data.user.is_banned === 1) {
-                document.getElementById('login-screen').style.display='none';
-                document.getElementById('ban-screen').style.display='flex';
-            } else {
-                document.getElementById('login-screen').style.display='none';
-                updateBalance();
-            }
+            document.getElementById('login-screen').style.display='none';
+            updateBalance();
         } else {
             fetch('/api/register', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username:u, password:p})})
             .then(r=>r.json()).then(reg => {
@@ -357,9 +363,7 @@ function openTab(tabId) {
         loadContacts();
         if (chatRefreshInterval) clearInterval(chatRefreshInterval);
         chatRefreshInterval = setInterval(loadMessengerMessages, 2000);
-        if (currentMessengerChat) {
-            fetch('/api/mark_read', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({user:username, contact:currentMessengerChat})});
-        }
+        if (currentMessengerChat) fetch('/api/mark_read', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({user:username, contact:currentMessengerChat})});
     } else if (tabId === 'admin') {
         loadAdminUsers();
     } else if (tabId === 'market') {
@@ -380,69 +384,31 @@ function updateBalance() {
     fetch('/api/balance/'+username).then(r=>r.json()).then(data => {
         if (data.error) return;
         myProfile = data; balance = data.balance; timeLeft = data.time_left;
-        if (data.is_banned === 1) {
-            document.getElementById('ban-screen').style.display='flex';
-            return;
-        }
-        document.getElementById('balance-value').innerText = balance;
+        if (data.is_banned === 1) { document.getElementById('ban-screen').style.display='flex'; return; }
         
+        document.getElementById('balance-value').innerText = balance;
         let nickStyle = '';
-        if (data.nick_color === 'rainbow') {
-            nickStyle = 'class="rainbow-text"';
-        } else if (data.nick_color && data.nick_color !== '#ffffff') {
-            nickStyle = `style="color:${data.nick_color}; text-shadow: 0 0 10px ${data.nick_color};"`;
-        }
+        if (data.nick_color === 'rainbow') nickStyle = 'class="rainbow-text"';
+        else if (data.nick_color && data.nick_color !== '#ffffff') nickStyle = `style="color:${data.nick_color}; text-shadow: 0 0 10px ${data.nick_color};"`;
+        
         document.getElementById('p-nickname').innerHTML = `<span ${nickStyle}>${data.nickname}</span>` + (data.is_verified ? ' <span class="verified-badge">✓</span>' : '');
-
         document.getElementById('p-balance').innerText = '💰 '+data.balance+' ₽';
         const roles = {admin:'Админ', support:'Поддержка', zam:'Зам Админа', moder:'Модератор'};
         document.getElementById('p-role').innerText = 'Роль: ' + (roles[data.role] || 'Игрок');
-        document.getElementById('p-stats').innerText = `Банов: ${data.ban_count||0} | Верифицирован: ${data.is_verified?'Да':'Нет'}`;
-        if (data.avatar) document.getElementById('p-avatar').innerHTML = `<img src="${data.avatar}" style="border-radius:50%;">`;
+        document.getElementById('p-stats').innerText = `Банов: ${data.ban_count||0}`;
+        if (data.avatar) document.getElementById('p-avatar').innerHTML = `<img src="${data.avatar}">`;
         document.getElementById('p-phone').innerText = data.phone ? '📞 '+data.phone : '';
+        
         document.getElementById('edit-nickname').value = data.nickname;
-        document.getElementById('edit-bio').value = data.bio || '';
-        document.getElementById('edit-bg').value = data.bg_image || '';
         document.getElementById('edit-avatar-url').value = data.avatar || '';
-        const myPhone = document.getElementById('my-phone');
-        const phoneActions = document.getElementById('phone-actions');
-        if (data.phone) {
-            myPhone.innerText = data.phone;
-            if (data.phone_for_sale) {
-                phoneActions.innerHTML = `<p style="color:#ffaa00; margin-bottom:10px;">Выставлен на продажу за ${data.phone_price} ₽</p>
-                    <button onclick="unsellPhone()">Снять с продажи</button>`;
-            } else {
-                phoneActions.innerHTML = `<input type="number" id="sell-price" placeholder="Цена" style="width:150px; display:inline-block; margin-right:10px;">
-                    <button onclick="sellPhone()">Выставить на продажу</button>`;
-            }
-        } else {
-            myPhone.innerText = 'Нет номера';
-            phoneActions.innerHTML = '<p style="color:#8b9eb0; font-size:14px;">Номер можно получить у админа</p>';
-        }
+
         const timerEl = document.getElementById('timer-display');
         if (timeLeft > 0) {
             timerEl.style.display='block';
             if (!timerInterval) startTimer();
-        } else {
-            timerEl.style.display='none';
-        }
-        loadTransactions();
-    });
-}
-
-function loadTransactions() {
-    if (!username) return;
-    fetch('/api/transactions/'+username).then(r=>r.json()).then(list => {
-        const box = document.getElementById('transactions-list');
-        if (!list.length) { box.innerHTML = '<p style="color:#8b9eb0;">Пока пусто</p>'; return; }
-        box.innerHTML = list.map(t => {
-            const color = t.amount >= 0 ? '#4bff4b' : '#ff4b4b';
-            const sign = t.amount >= 0 ? '+' : '';
-            return `<div style="padding:10px; border-bottom:1px solid rgba(255,255,255,0.05); display:flex; justify-content:space-between;">
-                <span>${t.description}</span>
-                <span style="color:${color}; font-weight:bold;">${sign}${t.amount} ₽</span>
-            </div>`;
-        }).join('');
+        } else timerEl.style.display='none';
+        
+        loadAchievements();
     });
 }
 
@@ -452,22 +418,33 @@ function startTimer() {
         timeLeft--;
         const h = Math.floor(timeLeft/3600), m = Math.floor((timeLeft%3600)/60), s = timeLeft%60;
         document.getElementById('timer-display').innerText = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-        if (timeLeft % 10 === 0) {
-            fetch('/api/tick_timer', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username})});
-        }
+        if (timeLeft % 10 === 0) fetch('/api/tick_timer', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username})});
     }, 1000);
+}
+
+function claimBonus() {
+    fetch('/api/daily_bonus', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username: username})})
+    .then(r=>r.json()).then(d => {
+        if(d.success) { alert(`Бонус получен: ${d.bonus} ₽!`); updateBalance(); }
+        else { alert(d.message); }
+    });
+}
+
+function loadAchievements() {
+    if(!username) return;
+    fetch('/api/achievements/' + username).then(r=>r.json()).then(d => {
+        const box = document.getElementById('achievements-list');
+        box.innerHTML = '';
+        if(d.unlocked.includes('bogach')) box.innerHTML += `<div style="font-size:30px; padding:10px; background:#17212b; border-radius:10px; border:1px solid #ffaa00;">💰</div>`;
+        if(d.unlocked.includes('banned')) box.innerHTML += `<div style="font-size:30px; padding:10px; background:#17212b; border-radius:10px; border:1px solid #ff4b4b;">🚫</div>`;
+        if(box.innerHTML === '') box.innerHTML = '<p style="color:#8b9eb0; font-size:14px;">Пока нет достижений</p>';
+    });
 }
 
 function saveProfile() {
     fetch('/api/update_profile', {
         method:'POST', headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({
-            username, nickname: document.getElementById('edit-nickname').value,
-            bio: document.getElementById('edit-bio').value,
-            bg_image: document.getElementById('edit-bg').value,
-            avatar: document.getElementById('edit-avatar-url').value,
-            nick_color: myProfile.nick_color
-        })
+        body:JSON.stringify({ username, nickname: document.getElementById('edit-nickname').value, bio: '', bg_image: '', avatar: document.getElementById('edit-avatar-url').value, nick_color: myProfile.nick_color })
     }).then(() => { updateBalance(); alert('Профиль сохранён!'); });
 }
 
@@ -476,7 +453,7 @@ function loadContacts() {
         const box = document.getElementById('all-contacts'); box.innerHTML = '';
         users.forEach(u => {
             if (u.username === username) return;
-            const isBanned = u.is_banned === 1 ? ' (ЗАБАНЕН)' : '';
+            const isBanned = u.is_banned === 1 ? ' (БАН)' : '';
             const price = u.msg_price > 0 ? ` [ЛС: ${u.msg_price}₽]` : '';
             const v = u.is_verified === 1 ? ' ✅' : '';
             box.innerHTML += `<div class="chat-item" onclick="openMessengerChat('${u.username}', '${u.nickname}', '${u.msg_price||0}')">
@@ -491,16 +468,10 @@ function searchUser() {
     if (!nick) return;
     fetch('/api/find_user', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({nickname:nick})})
     .then(r=>r.json()).then(data => {
-        if (data.success) {
-            openMessengerChat(data.user.username, data.user.nickname, data.user.msg_price || 0);
-            document.getElementById('all-contacts').innerHTML = `<div class="chat-item" onclick="openMessengerChat('${data.user.username}','${data.user.nickname}','${data.user.msg_price||0}')">
-                <b>${data.user.nickname}</b> <button onclick="event.stopPropagation(); addFriend('${data.user.username}')" style="padding:6px 10px; font-size:12px;">＋ В друзья</button>
-            </div>` + document.getElementById('all-contacts').innerHTML;
-        } else alert(data.message);
+        if (data.success) openMessengerChat(data.user.username, data.user.nickname, data.user.msg_price || 0);
+        else alert(data.message);
     });
 }
-
-function addFriend(nick) { alert('Добавлен в друзья: ' + nick); }
 
 function openMessengerChat(user, nick, price) {
     currentMessengerChat = user;
@@ -522,18 +493,13 @@ function loadMessengerMessages() {
             if (m.type === 'voice') content = `<audio controls src="${m.file}" style="max-width:200px;"></audio>`;
             if (m.type === 'photo') content = `<img src="${m.file}" style="max-width:200px; border-radius:10px;">`;
             const actions = isMe ? `<div style="font-size:11px; margin-top:8px;">
-                <a href="#" onclick="deleteMsg(${m.id});return false;" style="color:#ff4b4b; text-decoration:none;">Удалить</a>
-                · <a href="#" onclick="editMsg(${m.id});return false;" style="color:#ffaa00; text-decoration:none;">Изменить</a>
+                <a href="#" onclick="deleteMsg(${m.id});return false;" style="color:#ff4b4b; text-decoration:none;">Удалить</a> · 
+                <a href="#" onclick="editMsg(${m.id});return false;" style="color:#ffaa00; text-decoration:none;">Изменить</a>
             </div>` : '';
-            box.innerHTML += `<div class="msg ${isMe?'user':'bot'}">
-                ${content}
-                <div class="msg-time">${m.date}</div>
-                ${actions}
-            </div>`;
+            box.innerHTML += `<div class="msg ${isMe?'user':'bot'}">${content}<div class="msg-time">${m.date}</div>${actions}</div>`;
         });
         if (msgs.length > lastMsgCount && lastMsgCount > 0) {
-            const last = msgs[msgs.length-1];
-            if (last.sender !== username) document.getElementById('msg-sound').play().catch(()=>{});
+            if (msgs[msgs.length-1].sender !== username) document.getElementById('msg-sound').play().catch(()=>{});
         }
         lastMsgCount = msgs.length;
         box.scrollTop = box.scrollHeight;
@@ -547,35 +513,19 @@ function sendMessengerMessage() {
     fetch('/api/send_message', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({sender:username, receiver:currentMessengerChat, text, type:'text'})})
     .then(r=>r.json()).then(d => {
         if (d.success) { 
-            input.value=''; 
-            loadMessengerMessages(); 
-            updateBalance(); 
-            
+            input.value=''; loadMessengerMessages(); updateBalance(); 
             if (currentMessengerChat === 'support') {
                 fetch('/api/ai_reply', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message: text})})
                 .then(r=>r.json()).then(ai => {
-                    fetch('/api/send_message', {method:'POST', headers:{'Content-Type':'application/json'},
-                        body:JSON.stringify({sender:'support', receiver:username, text:ai.reply, type:'text'})})
-                    .then(() => loadMessengerMessages());
+                    fetch('/api/send_message', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({sender:'support', receiver:username, text:ai.reply, type:'text'})}).then(() => loadMessengerMessages());
                 });
             }
-        }
-        else alert(d.message || 'Ошибка');
+        } else alert(d.message || 'Ошибка');
     });
 }
 
-function deleteMsg(id) {
-    if (!confirm('Удалить сообщение?')) return;
-    fetch('/api/delete_message', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id, username})})
-    .then(() => loadMessengerMessages());
-}
-
-function editMsg(id) {
-    const t = prompt('Новый текст:');
-    if (t === null || !t.trim()) return;
-    fetch('/api/edit_message', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id, text:t, username})})
-    .then(() => loadMessengerMessages());
-}
+function deleteMsg(id) { if (confirm('Удалить?')) fetch('/api/delete_message', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id, username})}).then(() => loadMessengerMessages()); }
+function editMsg(id) { const t = prompt('Новый текст:'); if (t) fetch('/api/edit_message', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id, text:t, username})}).then(() => loadMessengerMessages()); }
 
 function sendVoice() {
     if (!currentMessengerChat) return alert('Выберите чат!');
@@ -588,65 +538,44 @@ function sendVoice() {
             const blob = new Blob(audioChunks, {type:'audio/webm'});
             const fd = new FormData(); fd.append('file', blob, 'voice.webm');
             fetch('/api/upload', {method:'POST', body:fd}).then(r=>r.json()).then(u => {
-                if (!u.success) return alert(u.message);
-                fetch('/api/send_message', {method:'POST', headers:{'Content-Type':'application/json'},
-                    body:JSON.stringify({sender:username, receiver:currentMessengerChat, text:'', type:'voice', file:u.url})
-                }).then(() => loadMessengerMessages());
+                if (u.success) fetch('/api/send_message', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({sender:username, receiver:currentMessengerChat, text:'', type:'voice', file:u.url})}).then(() => loadMessengerMessages());
             });
         };
-        mediaRecorder.start();
-        isRecording = true;
-        alert('Запись... нажмите 🎤 ещё раз чтобы остановить.');
+        mediaRecorder.start(); isRecording = true; alert('Запись...');
     }).catch(err => alert('Ошибка микрофона: '+err));
 }
 
 function sendFile(input) {
-    if (!currentMessengerChat) return alert('Выберите чат!');
+    if (!currentMessengerChat) return;
     const file = input.files[0]; if (!file) return;
     const fd = new FormData(); fd.append('file', file);
     fetch('/api/upload', {method:'POST', body:fd}).then(r=>r.json()).then(u => {
-        if (!u.success) return alert(u.message);
-        fetch('/api/send_message', {method:'POST', headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({sender:username, receiver:currentMessengerChat, text:'', type:'photo', file:u.url})
-        }).then(() => { loadMessengerMessages(); input.value=''; });
+        if (u.success) fetch('/api/send_message', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({sender:username, receiver:currentMessengerChat, text:'', type:'photo', file:u.url})}).then(() => { loadMessengerMessages(); input.value=''; });
     });
 }
 
 function openCase(price) {
     if (balance < price) return alert('Мало денег!');
-    let win = price===50 ? (Math.random()<0.05?100:25) : price===100 ? (Math.random()<0.1?169:69) : (Math.random()<0.005?0:0);
-    fetch('/api/casino', {method:'POST', headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({username, bet:price, win, desc:`Кейс ${price}₽`})})
-    .then(r=>r.json()).then(d => {
-        if (d.success) { updateBalance(); document.getElementById('case-result').innerText = `Выпало: ${win} ₽`; }
-        else alert(d.message);
-    });
+    let win = price===50 ? (Math.random()<0.05?100:25) : price===100 ? (Math.random()<0.1?169:69) : 0;
+    fetch('/api/casino', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username, bet:price, win, desc:`Кейс`})}).then(r=>r.json()).then(d => { if (d.success) { updateBalance(); document.getElementById('case-result').innerText = `Выпало: ${win} ₽`; } else alert(d.message); });
 }
 
 let mines = [], minerActive = false, gemsFound = 0, betMiner = 0;
 function startMiner() {
     betMiner = parseInt(document.getElementById('miner-bet').value);
-    if (!betMiner || betMiner < 5 || balance < betMiner) return alert('Ставка от 5!');
-    fetch('/api/casino', {method:'POST', headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({username, bet:betMiner, win:0, desc:'Минер'})}).then(()=>updateBalance());
+    if (!betMiner || balance < betMiner) return alert('Ставка от 5!');
+    fetch('/api/casino', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username, bet:betMiner, win:0, desc:'Минер'})}).then(()=>updateBalance());
     minerActive = true; gemsFound = 0; mines = [];
     const grid = document.getElementById('miner-grid'); grid.innerHTML = '';
     while (mines.length < 5) { const p = Math.floor(Math.random()*25); if (!mines.includes(p)) mines.push(p); }
     for (let i=0; i<25; i++) {
         const cell = document.createElement('div');
-        cell.style.cssText = 'width:60px; height:60px; background:#17212b; border:1px solid rgba(255,255,255,0.1); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:24px; border-radius:8px;';
+        cell.style.cssText = 'aspect-ratio:1; background:#17212b; border:1px solid rgba(255,255,255,0.1); cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:20px; border-radius:8px;';
         cell.onclick = () => {
             if (!minerActive || cell.dataset.done) return;
             cell.dataset.done = '1';
-            if (mines.includes(i)) {
-                cell.innerText = '💣'; cell.style.background = '#ff4b4b'; minerActive = false;
-                document.getElementById('miner-cashout').style.display = 'none';
-                mines.forEach(idx => { if (grid.children[idx]) { grid.children[idx].innerText='💣'; grid.children[idx].style.opacity='0.5'; }});
-            } else {
-                cell.innerText = '💎'; cell.style.background = '#2b5278'; gemsFound++;
-                document.getElementById('miner-cashout').style.display = 'inline-block';
-                document.getElementById('miner-cashout').innerText = `Забрать ${Math.floor(betMiner*(1+gemsFound*0.25))}₽`;
-            }
+            if (mines.includes(i)) { cell.innerText = '💣'; cell.style.background = '#ff4b4b'; minerActive = false; document.getElementById('miner-cashout').style.display = 'none'; }
+            else { cell.innerText = '💎'; cell.style.background = '#2b5278'; gemsFound++; document.getElementById('miner-cashout').style.display = 'inline-block'; document.getElementById('miner-cashout').innerText = `Забрать ${Math.floor(betMiner*(1+gemsFound*0.25))}₽`; }
         };
         grid.appendChild(cell);
     }
@@ -654,128 +583,63 @@ function startMiner() {
 function cashoutMiner() {
     if (!minerActive || gemsFound === 0) return;
     const win = Math.floor(betMiner*(1+gemsFound*0.25));
-    fetch('/api/casino', {method:'POST', headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({username, bet:0, win, desc:'Выигрыш в Минере'})})
-    .then(() => { updateBalance(); minerActive = false; document.getElementById('miner-cashout').style.display='none'; });
-}
-function spinWheel() {
-    if (balance < 10) return alert('Мало денег!');
-    const win = Math.random()<0.01 ? 1000 : (Math.random()<0.1 ? 19 : 5);
-    fetch('/api/casino', {method:'POST', headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({username, bet:10, win, desc:'Колесо'})})
-    .then(() => { updateBalance(); document.getElementById('wheel-result').innerText = `Выпало: ${win} ₽`; });
+    fetch('/api/casino', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username, bet:0, win, desc:'Минер'})}).then(() => { updateBalance(); minerActive = false; document.getElementById('miner-cashout').style.display='none'; });
 }
 
-function buyTime(price, minutes, name) {
-    fetch('/api/buy_time', {method:'POST', headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({username, price, minutes, desc:'Тариф '+name})})
-    .then(r=>r.json()).then(d => { if (d.success) { updateBalance(); alert('Куплено: '+name); } else alert(d.message); });
+let wheelSpinning = false;
+function spinWheel() {
+    if (balance < 10) return alert('Мало денег!');
+    if (wheelSpinning) return;
+    wheelSpinning = true;
+    const win = Math.random()<0.01 ? 1000 : (Math.random()<0.1 ? 19 : 5);
+    const randomDeg = Math.floor(Math.random() * 360) + 1440;
+    document.getElementById('wheel-visual').style.transform = `rotate(${randomDeg}deg)`;
+    setTimeout(() => {
+        fetch('/api/casino', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username, bet:10, win, desc:'Колесо'})})
+        .then(() => { 
+            updateBalance(); 
+            document.getElementById('wheel-result').innerText = `Выпало: ${win} ₽`; 
+            wheelSpinning = false;
+            setTimeout(() => { document.getElementById('wheel-visual').style.transition = 'none'; document.getElementById('wheel-visual').style.transform = 'rotate(0deg)'; setTimeout(() => document.getElementById('wheel-visual').style.transition = 'transform 3s cubic-bezier(0.25, 0.1, 0.25, 1)', 50); }, 3000);
+        });
+    }, 3000);
 }
-function buyPrivilege(name, price) {
-    fetch('/api/buy_privilege', {method:'POST', headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({username, privilege:name, price})})
-    .then(r=>r.json()).then(d => { if (d.success) { updateBalance(); alert('Куплено: '+name); } else alert(d.message); });
-}
+
+function buyTime(price, minutes, name) { fetch('/api/buy_time', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username, price, minutes, desc:name})}).then(r=>r.json()).then(d => { if (d.success) updateBalance(); else alert(d.message); }); }
+function buyPrivilege(name, price) { fetch('/api/buy_privilege', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username, privilege:name, price})}).then(r=>r.json()).then(d => { if (d.success) updateBalance(); else alert(d.message); }); }
 
 function loadMarket() {
     fetch('/api/market_list').then(r=>r.json()).then(list => {
         const box = document.getElementById('market-list');
-        if (!list.length) { box.innerHTML = '<p style="color:#8b9eb0;">Пока никто не продаёт номера</p>'; return; }
-        box.innerHTML = list.map(p => `
-            <div class="card">
-                <h4>${p.nickname}</h4>
-                <p>📞 ${p.phone}</p>
-                <strong>${p.phone_price} ₽</strong>
-                <button onclick="buyPhone('${p.username}')" style="margin-top:15px; width:100%;">Купить</button>
-            </div>`).join('');
+        box.innerHTML = list.map(p => `<div class="card"><h4>${p.nickname}</h4><p>📞 ${p.phone}</p><strong>${p.phone_price} ₽</strong><button onclick="buyPhone('${p.username}')" style="width:100%; margin-top:10px;">Купить</button></div>`).join('');
     });
 }
-function buyPhone(seller) {
-    if (!confirm('Купить номер?')) return;
-    fetch('/api/buy_phone', {method:'POST', headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({buyer:username, seller})})
-    .then(r=>r.json()).then(d => { if (d.success) { alert('Номер куплен!'); updateBalance(); loadMarket(); } else alert(d.message); });
-}
-function sellPhone() {
-    const price = parseInt(document.getElementById('sell-price').value);
-    if (!price || price < 1) return alert('Введите цену');
-    fetch('/api/sell_phone', {method:'POST', headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({username, price})})
-    .then(() => { alert('Выставлено на продажу'); updateBalance(); });
-}
-function unsellPhone() {
-    fetch('/api/unsell_phone', {method:'POST', headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({username})})
-    .then(() => { alert('Снято с продажи'); updateBalance(); });
-}
+function buyPhone(seller) { fetch('/api/buy_phone', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({buyer:username, seller})}).then(r=>r.json()).then(d => { if (d.success) { updateBalance(); loadMarket(); } else alert(d.message); }); }
 
 function logout() { localStorage.removeItem('sniker_username'); location.reload(); }
-function deleteAccount() {
-    if (!confirm('Удалить аккаунт?')) return;
-    fetch('/api/delete_account', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username})})
-    .then(() => { localStorage.removeItem('sniker_username'); location.reload(); });
-}
 function changeUsername() {
     const newName = document.getElementById('new-username').value.trim();
-    if (!newName) return alert('Введите новый ник!');
-    fetch('/api/change_username', {method:'POST', headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({old_username:username, new_username:newName})})
-    .then(r=>r.json()).then(d => {
-        if (d.success) {
-            localStorage.setItem('sniker_username', newName); username = newName;
-            document.getElementById('change-msg').innerText = 'Ник изменён!';
-            updateBalance();
-        } else document.getElementById('change-msg').innerText = d.message;
-    });
+    fetch('/api/change_username', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({old_username:username, new_username:newName})}).then(r=>r.json()).then(d => { if (d.success) { localStorage.setItem('sniker_username', newName); location.reload(); } else alert(d.message); });
 }
+function deleteAccount() { if (confirm('Удалить?')) fetch('/api/delete_account', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username})}).then(() => { localStorage.removeItem('sniker_username'); location.reload(); }); }
 
-function processConsole() {
-    if (document.getElementById('console-input').value.trim().toLowerCase() === 'admin') {
-        document.getElementById('admin-console').style.display = 'block';
-    } else alert('Неизвестная команда');
-}
-function loginAdmin() {
-    const login = document.getElementById('console-login').value;
-    const password = document.getElementById('console-password').value;
-    fetch('/api/admin_login', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({login, password})})
-    .then(r=>r.json()).then(d => {
-        if (d.success) { document.getElementById('admin').style.display='block'; openTab('admin'); loadAdminUsers(); }
-        else alert('Неверный логин или пароль');
-    });
-}
-function adminCreds() {
-    return {
-        login: document.getElementById('console-login').value,
-        password: document.getElementById('console-password').value
-    };
-}
+function processConsole() { if (document.getElementById('console-input').value.trim().toLowerCase() === 'admin') document.getElementById('admin-console').style.display = 'block'; }
+function loginAdmin() { fetch('/api/admin_login', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({login: document.getElementById('console-login').value, password: document.getElementById('console-password').value})}).then(r=>r.json()).then(d => { if (d.success) { document.getElementById('admin').style.display='block'; openTab('admin'); loadAdminUsers(); } else alert('Ошибка'); }); }
+function adminCreds() { return {login: document.getElementById('console-login').value, password: document.getElementById('console-password').value}; }
 function loadAdminUsers() {
-    fetch('/api/all_users', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(adminCreds())})
-    .then(r=>r.json()).then(users => {
-        if (!Array.isArray(users)) return;
+    fetch('/api/all_users', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(adminCreds())}).then(r=>r.json()).then(users => {
         const tbody = document.getElementById('users-body'); tbody.innerHTML = '';
-        users.forEach(u => {
-            tbody.innerHTML += `<tr><td style="padding:10px;">${u.username}</td><td>${u.balance} ₽</td><td>${u.time_left}</td>
-                <td>${u.is_banned?'ЗАБАНЕН':'Активен'}</td>
-                <td><button onclick="adminAction('${u.username}','${u.is_banned?'unban':'ban'}')" style="padding:6px 10px; font-size:12px;">${u.is_banned?'Разбан':'Бан'}</button></td></tr>`;
-        });
+        users.forEach(u => { tbody.innerHTML += `<tr><td>${u.username}</td><td>${u.balance}₽</td><td>${u.is_banned?'БАН':'ОК'}</td><td><button onclick="adminAction('${u.username}','${u.is_banned?'unban':'ban'}')" style="padding:5px; font-size:10px;">${u.is_banned?'Разбан':'Бан'}</button></td></tr>`; });
     });
 }
-function adminAction(target, action, amount = 0, extra = {}) {
-    fetch('/api/admin_action', {method:'POST', headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({...adminCreds(), target, action, amount, ...extra})})
-    .then(() => loadAdminUsers());
-}
+function adminAction(target, action, amount = 0) { fetch('/api/admin_action', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({...adminCreds(), target, action, amount})}).then(() => loadAdminUsers()); }
 function giveMoney() { adminAction(document.getElementById('admin-target').value, 'add_money', parseInt(document.getElementById('admin-amount').value)); }
-function resetBalance() { adminAction(document.getElementById('admin-target').value, 'reset_balance'); }
 function giveTime() { adminAction(document.getElementById('admin-target').value, 'add_time', 3600); }
 function banUser() { adminAction(document.getElementById('admin-target').value, 'ban'); }
 function unbanUser() { adminAction(document.getElementById('admin-target').value, 'unban'); }
-function giveRole() { adminAction(document.getElementById('admin-target').value, 'give_role', 0, {role: document.getElementById('role-select').value}); }
-function setVerify(v) { adminAction(document.getElementById('admin-target').value, 'set_verify', v); }
-function setGlow() { adminAction(document.getElementById('admin-target').value, 'set_glow', 0, {glow: document.getElementById('glow-color').value}); }
-function setPhone() { adminAction(document.getElementById('admin-target').value, 'set_phone', 0, {phone: document.getElementById('phone-value').value}); }
-function setMsgPrice() { adminAction(document.getElementById('admin-target').value, 'set_msg_price', parseInt(document.getElementById('msg-price-val').value)); }
+function pauseUser() { adminAction(document.getElementById('admin-target').value, 'pause'); }
+function resumeUser() { adminAction(document.getElementById('admin-target').value, 'resume'); }
 </script>
+{% endraw %}
 </body>
 </html>
