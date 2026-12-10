@@ -1,4 +1,4 @@
-import os, uuid, datetime, time, sqlite3
+import os, uuid, datetime, time, sqlite3, random, string
 from collections import defaultdict
 from functools import wraps
 
@@ -70,6 +70,13 @@ def init_db():
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         sender TEXT, receiver TEXT, text TEXT, date TEXT,
         msg_type TEXT DEFAULT 'text', file_url TEXT DEFAULT '', is_read INTEGER DEFAULT 0
+    )""")
+    # ТАБЛИЦЫ ДЛЯ НОВОГО МЕССЕНДЖЕРА (КОМНАТЫ)
+    c.execute("""CREATE TABLE IF NOT EXISTS rooms (
+        id TEXT PRIMARY KEY, name TEXT, creator TEXT, date TEXT
+    )""")
+    c.execute("""CREATE TABLE IF NOT EXISTS room_messages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, room_id TEXT, sender TEXT, text TEXT, date TEXT
     )""")
     
     c.execute("SELECT id FROM users WHERE username='admin'")
@@ -617,6 +624,48 @@ def get_achievements(username):
     if user["balance"] >= 10000: unlocked.append("bogach")
     if user["ban_count"] > 0: unlocked.append("banned")
     return jsonify({"unlocked": unlocked, "all": ["bogach", "banned"]})
+
+# ================= МЕССЕНДЖЕР (КОМНАТЫ) =================
+@app.route('/api/rooms', methods=['GET'])
+def get_rooms():
+    conn = get_db()
+    rooms = [dict(r) for r in conn.execute("SELECT * FROM rooms ORDER BY date DESC").fetchall()]
+    conn.close()
+    for r in rooms:
+        conn = get_db()
+        last = conn.execute("SELECT text FROM room_messages WHERE room_id=? ORDER BY id DESC LIMIT 1", (r['id'],)).fetchone()
+        r['last_msg'] = last['text'] if last else ''
+        conn.close()
+    return jsonify(rooms)
+
+@app.route('/api/create_room', methods=['POST'])
+def create_room():
+    data = request.json
+    room_id = ''.join(random.choices(string.ascii_lowercase + string.digits, k=8))
+    conn = get_db()
+    conn.execute("INSERT INTO rooms (id, name, creator, date) VALUES (?,?,?,?)", 
+                 (room_id, f"Комната {data['username']}", data['username'], datetime.datetime.now().strftime("%d.%m %H:%M")))
+    conn.commit()
+    conn.close()
+    return jsonify({"success": True, "room_id": room_id})
+
+@app.route('/api/send_room_message', methods=['POST'])
+def send_room_message():
+    data = request.json
+    conn = get_db()
+    conn.execute("INSERT INTO room_messages (room_id, sender, text, date) VALUES (?,?,?,?)",
+                 (data['room_id'], data['sender'], data['text'], datetime.datetime.now().strftime("%H:%M")))
+    conn.commit()
+    conn.close()
+    return jsonify({"success": True})
+
+@app.route('/api/get_room_messages', methods=['GET'])
+def get_room_messages():
+    room_id = request.args.get('room_id')
+    conn = get_db()
+    msgs = [dict(r) for r in conn.execute("SELECT * FROM room_messages WHERE room_id=? ORDER BY id ASC", (room_id,)).fetchall()]
+    conn.close()
+    return jsonify(msgs)
 
 
 if __name__ == "__main__":
