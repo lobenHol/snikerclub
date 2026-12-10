@@ -11,39 +11,31 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
-/* ФОН С ПРОГРАММИСТСКОЙ СЕТКОЙ */
 body { 
     background-color: #0a0f14; 
-    background-image: 
-        linear-gradient(rgba(255, 75, 75, 0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 75, 75, 0.05) 1px, transparent 1px);
+    background-image: linear-gradient(rgba(255, 75, 75, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 75, 75, 0.05) 1px, transparent 1px);
     background-size: 30px 30px;
     color: #e1e1e1; font-family: 'Inter', sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; overflow-x: hidden; padding: 20px; position: relative;
 }
 
-/* Снег */
 #snow-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
 .snowflake { position: absolute; top: -10px; background: rgba(255, 255, 255, 0.7); border-radius: 50%; animation: fall linear infinite; box-shadow: 0 0 8px rgba(255,255,255,0.4); }
 @keyframes fall { 0%{transform: translateY(-10vh) translateX(0);} 100%{transform: translateY(110vh) translateX(30px); opacity: 0;} }
 
-/* КРАСНЫЙ ДИЗАЙН */
 h1 { font-weight: 700; font-size: 32px; color: #fff; text-align: center; letter-spacing: -0.5px; margin-bottom: 10px; text-shadow: 0 0 15px rgba(255, 75, 75, 0.6); }
 .container { width: 100%; max-width: 1100px; z-index: 1; display: flex; flex-direction: column; gap: 15px; }
 .balance-card { text-align: center; font-size: 24px; font-weight: 600; background: linear-gradient(135deg, #2d1b1e, #17212b); padding: 20px; border-radius: 20px; border: 1px solid rgba(255, 75, 75, 0.3); box-shadow: 0 8px 32px rgba(255, 75, 75, 0.15); color: #fff; position: relative; overflow: hidden; }
 .balance-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background: linear-gradient(90deg, transparent, #ff4b4b, transparent); }
 
-/* ВКЛАДКИ */
 .tabs { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; justify-content: center; }
 .tab-btn { background: rgba(23, 33, 43, 0.8); border: 1px solid rgba(255,255,255,0.1); padding: 12px 24px; color: #8b9eb0; cursor: pointer; font-weight: 600; font-size: 14px; transition: all 0.3s ease; border-radius: 12px; font-family: 'Inter', sans-serif; backdrop-filter: blur(5px); }
 .tab-btn:hover { background: rgba(255,75,75,0.1); color: #fff; }
 .tab-btn.active { background: #ff4b4b; color: #fff; border-color: #ff4b4b; box-shadow: 0 4px 15px rgba(255, 75, 75, 0.4); }
 
-/* КОНТЕНТ */
 .tab-content { display: none; background: rgba(23, 33, 43, 0.95); border: 1px solid rgba(255,255,255,0.05); padding: 30px; border-radius: 24px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); animation: fadeIn 0.3s ease; width: 100%; backdrop-filter: blur(10px); }
 .tab-content.active { display: block; }
 @keyframes fadeIn { from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
 
-/* ПАНЕЛИ И ФОРМЫ */
 .panel { background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.05); padding: 25px; border-radius: 20px; margin-bottom: 20px; }
 input, select { padding: 16px; margin-bottom: 15px; background: #0a0f14; color: #fff; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; width: 100%; font-family: 'Inter', sans-serif; font-size: 15px; outline: none; transition: all 0.2s; }
 input:focus, select:focus { border-color: #ff4b4b; box-shadow: 0 0 0 3px rgba(255, 75, 75, 0.2); }
@@ -51,7 +43,6 @@ button { background: #ff4b4b; color: #fff; border: none; padding: 16px 24px; bor
 button:active { transform: scale(0.98); }
 button:hover { background: #ff6b6b; }
 
-/* КАРТОЧКИ */
 .tariffs { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
 .card { background: #0a0f14; border: 1px solid rgba(255,255,255,0.05); padding: 20px; border-radius: 16px; cursor: pointer; transition: all 0.3s ease; }
 .card:hover { border-color: #ff4b4b; transform: translateY(-3px); box-shadow: 0 10px 20px rgba(255, 75, 75, 0.2); }
@@ -59,22 +50,46 @@ button:hover { background: #ff6b6b; }
 .card p { color: #8b9eb0; font-size: 14px; margin-bottom: 15px; }
 .card strong { color: #ff4b4b; font-size: 20px; display: block; }
 
-/* ПРОФИЛЬ */
 .profile-header { display: flex; align-items: center; gap: 20px; padding: 25px; border-radius: 20px; background: linear-gradient(135deg, #2d1b1e, #17212b); border: 1px solid rgba(255, 75, 75, 0.2); }
 .big-avatar { width: 90px; height: 90px; border-radius: 50%; background: #0a0f14; display: flex; justify-content: center; align-items: center; font-size: 50px; border: 3px solid #ff4b4b; overflow: hidden; box-shadow: 0 0 20px rgba(255, 75, 75, 0.4); flex-shrink: 0; }
 .big-avatar img { width: 100%; height: 100%; object-fit: cover; background: #fff; }
 .verified-badge { display: inline-flex; width: 20px; height: 20px; background: #ff4b4b; border-radius: 50%; align-items: center; justify-content: center; font-size: 12px; color: #fff; margin-left: 8px; font-weight: bold; }
 
-/* ЧАТЫ */
-.chat-item { padding: 15px; cursor: pointer; border-radius: 12px; margin-bottom: 5px; transition: 0.2s; display: flex; align-items: center; gap: 12px; }
-.chat-item:hover { background: rgba(255,255,255,0.05); }
-.chat-item.active { background: rgba(255,75,75,0.15); border-left: 4px solid #ff4b4b; }
+/* --- СОВРЕМЕННЫЙ МЕССЕНДЖЕР --- */
+.messenger-layout { display: flex; height: 650px; background: #0a0f14; border-radius: 20px; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); }
+.sidebar { width: 320px; background: #17212b; border-right: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; }
+.sidebar-header { padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; }
+.sidebar-header h3 { color: #fff; font-size: 18px; }
+.btn-icon { background: #ff4b4b; color: #fff; border: none; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; font-size: 20px; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+.btn-icon:hover { background: #ff6b6b; transform: scale(1.05); }
+.chat-list-scroll { flex: 1; overflow-y: auto; padding: 10px; }
+.chat-room-item { padding: 15px; border-radius: 12px; margin-bottom: 5px; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 12px; }
+.chat-room-item:hover { background: rgba(255,255,255,0.05); }
+.chat-room-item.active { background: rgba(255, 75, 75, 0.15); border-left: 3px solid #ff4b4b; }
+.room-avatar { width: 45px; height: 45px; border-radius: 50%; background: #2b5278; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fff; flex-shrink: 0; }
+.room-info { flex: 1; overflow: hidden; }
+.room-name { color: #fff; font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.room-last-msg { color: #8b9eb0; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
+
+.main-chat { flex: 1; display: flex; flex-direction: column; background: #0e1621; }
+.chat-header { padding: 15px 20px; background: #17212b; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; }
+.chat-title { color: #fff; font-weight: 600; font-size: 16px; }
+.chat-messages-area { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; background: url('https://www.transparenttextures.com/patterns/stardust.png') #0e1621; }
+.chat-input-area { padding: 15px 20px; background: #17212b; border-top: 1px solid rgba(255,255,255,0.05); display: flex; gap: 10px; align-items: center; }
+.chat-input-area input { margin: 0; padding: 14px; border-radius: 24px; background: #0a0f14; border: 1px solid rgba(255,255,255,0.1); flex: 1; }
+.chat-input-area button { border-radius: 50%; width: 45px; height: 45px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+
 .msg { max-width: 80%; padding: 12px 18px; border-radius: 18px; margin-bottom: 10px; font-size: 15px; line-height: 1.5; word-wrap: break-word; position: relative; }
 .msg.user { background: #ff4b4b; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
 .msg.bot { background: #182533; color: #e1e1e1; align-self: flex-start; border-bottom-left-radius: 4px; }
 .msg-time { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 5px; text-align: right; }
 
-/* ЛОГИН И БАН (ИСПРАВЛЕНО) */
+#invite-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 10000; align-items: center; justify-content: center; }
+.invite-box { background: #17212b; padding: 30px; border-radius: 20px; width: 100%; max-width: 400px; border: 1px solid rgba(255,255,255,0.1); text-align: center; }
+.invite-box h3 { color: #fff; margin-bottom: 15px; }
+.invite-box input { text-align: center; font-weight: bold; letter-spacing: 2px; }
+.invite-link { background: #0a0f14; padding: 15px; border-radius: 10px; color: #ff4b4b; font-family: monospace; word-break: break-all; margin: 15px 0; border: 1px dashed #ff4b4b; }
+
 #login-screen, #ban-screen { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0a0f14; z-index: 10001; flex-direction: column; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; }
 #login-screen h1, #ban-screen h1 { color: #fff; font-size: 32px; margin-bottom: 30px; text-align: center; }
 #login-screen input { padding: 16px; font-size: 16px; width: 100%; max-width: 320px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: #17212b; color: #fff; text-align: center; margin-bottom: 15px; }
@@ -84,29 +99,27 @@ button:hover { background: #ff6b6b; }
 .dancing-cats { font-size: 60px; margin: 30px 0; animation: dance 1s infinite alternate; }
 @keyframes dance { 0%{transform:rotate(-10deg) scale(1);} 100%{transform:rotate(10deg) scale(1.2);} }
 
-/* УВЕДОМЛЕНИЯ И ТАЙМЕР */
 .notification-dot { position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; background: #ff4b4b; border-radius: 50%; box-shadow: 0 0 10px #ff4b4b; }
 #timer-display { font-size: 32px; color: #ff4b4b; margin-top: 10px; font-weight: 700; font-family: monospace; letter-spacing: 2px; }
 
 @keyframes rainbow { 0%{color:#ff4b4b;} 20%{color:#ffaa00;} 40%{color:#4bff4b;} 60%{color:#4bffff;} 80%{color:#4b4bff;} 100%{color:#ff4bff;} }
 .rainbow-text { animation: rainbow 3s infinite linear; font-weight: 700; }
 
-/* МОБИЛЬНАЯ ВЕРСИЯ */
 @media (max-width: 768px) {
     body { padding: 10px; padding-bottom: 80px; }
     .tab-content { padding: 15px; border-radius: 16px; }
     .tabs { position: fixed; bottom: 0; left: 0; right: 0; background: #17212b; border-top: 1px solid rgba(255,255,255,0.05); padding: 10px; display: flex; justify-content: space-around; z-index: 100; margin: 0; border-radius: 20px 20px 0 0; }
     .tab-btn { border: none; padding: 10px; font-size: 12px; flex-direction: column; align-items: center; gap: 5px; background: transparent; flex: 1; }
     .tab-btn.active { background: rgba(255, 75, 75, 0.15); box-shadow: none; color: #ff4b4b; }
-    .chat-layout { flex-direction: column; height: auto; }
-    .chat-list { height: 300px; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.05); }
-    .chat-window { height: 500px; }
-    .profile-header { flex-direction: column; text-align: center; }
+    .messenger-layout { flex-direction: column; height: auto; }
+    .sidebar { width: 100%; height: 250px; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .main-chat { height: 500px; }
 }
 </style>
 </head>
 <body>
 <div id="snow-container"></div>
+
 <div id="ban-screen">
     <h1>ТЫ ЗАБАНЕН</h1>
     <p style="color:#8b9eb0; margin-top:10px;">Администратор заблокировал твой доступ и обнулил баланс.</p>
@@ -169,32 +182,43 @@ button:hover { background: #ff6b6b; }
         </div>
     </div>
 
+    <!-- НОВЫЙ МЕССЕНДЖЕР -->
     <div id="messenger" class="tab-content">
-        <div class="chat-layout" style="display:flex; gap:20px;">
-            <div class="chat-list" style="flex:1; background:#0a0f14; border-radius:16px; padding:15px; border:1px solid rgba(255,255,255,0.05); overflow-y:auto;">
-                <h4 style="margin-bottom:15px;">Поиск по нику</h4>
-                <input type="text" id="search-user-input" placeholder="Введите ник...">
-                <button onclick="searchUser()" style="width:100%; margin-bottom:15px;">Найти</button>
-                <div id="pinned-chats" style="margin-bottom:15px; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:15px;">
-                    <div class="chat-item active" onclick="openMessengerChat('admin','👑 Администратор',0)"><b>👑 Админ</b></div>
-                    <div class="chat-item" onclick="openMessengerChat('support','🤖 ИИ Поддержка',0)"><b>🤖 ИИ Поддержка</b></div>
+        <div class="messenger-layout">
+            <div class="sidebar">
+                <div class="sidebar-header">
+                    <h3>Чаты</h3>
+                    <button class="btn-icon" onclick="openInviteModal()" title="Создать чат">+</button>
                 </div>
-                <div id="all-contacts"></div>
+                <div class="chat-list-scroll" id="rooms-list"></div>
             </div>
-            <div class="chat-window" style="flex:2; background:#0a0f14; border-radius:16px; display:flex; flex-direction:column; border:1px solid rgba(255,255,255,0.05); overflow:hidden;">
-                <div style="padding:20px; background:#17212b; border-bottom:1px solid rgba(255,255,255,0.05); font-weight:bold; color:#fff; display:flex; justify-content:space-between;">
-                    <span id="chat-with-name">Выберите чат</span>
-                    <span id="chat-with-price" style="font-size:12px; color:#ffaa00;"></span>
+            <div class="main-chat">
+                <div class="chat-header">
+                    <div class="chat-title" id="chat-room-title">Выберите чат</div>
+                    <div id="room-status" style="font-size:12px; color:#8b9eb0;"></div>
                 </div>
-                <div id="messenger-messages" style="flex:1; padding:20px; overflow-y:auto; display:flex; flex-direction:column; background: #0a1118;"></div>
-                <div style="display:flex; padding:15px; background:#17212b; border-top:1px solid rgba(255,255,255,0.05); gap:8px; align-items:center;">
-                    <input type="text" id="messenger-input-field" placeholder="Написать..." onkeypress="if(event.key==='Enter') sendMessengerMessage()" style="flex:1; margin:0; padding:12px; background:#0a0f14; border:1px solid rgba(255,255,255,0.1); border-radius:10px; color:#fff;">
-                    <button onclick="sendMessengerMessage()" style="padding:12px 20px;">✉️</button>
-                    <button onclick="sendVoice()" style="background:#2b5278; padding:12px 20px;">🎤</button>
-                    <label for="file-upload" style="background:#2b5278; color:#fff; padding:12px 20px; border-radius:12px; cursor:pointer; font-weight:bold; text-align:center;">📎</label>
-                    <input id="file-upload" type="file" style="display:none;" onchange="sendFile(this)">
+                <div class="chat-messages-area" id="messenger-messages">
+                    <div style="text-align:center; color:#8b9eb0; margin-top: 50px;">
+                        <h2 style="font-size: 40px; margin-bottom: 10px;">👋</h2>
+                        <p>Начните разговор</p>
+                        <p style="font-size: 12px;">Выберите чат слева или создайте новый</p>
+                    </div>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" id="messenger-input-field" placeholder="Написать сообщение..." onkeypress="if(event.key==='Enter') sendMessengerMessage()">
+                    <button onclick="sendMessengerMessage()">📤</button>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <div id="invite-modal">
+        <div class="invite-box">
+            <h3>🔗 Приглашение в чат</h3>
+            <p style="color:#8b9eb0; font-size:13px; margin-bottom:15px;">Отправь эту ссылку другу, чтобы он зашел в твой чат</p>
+            <div class="invite-link" id="invite-link-text">Генерация...</div>
+            <button onclick="copyInviteLink()" style="width:100%; margin-bottom:10px;">Скопировать ссылку</button>
+            <button onclick="closeInviteModal()" style="width:100%; background:#555;">Закрыть</button>
         </div>
     </div>
 
@@ -231,7 +255,18 @@ button:hover { background: #ff6b6b; }
         <h3 style="margin-bottom:20px;">Тарифы</h3>
         <div class="tariffs">
             <div class="card" onclick="buyTime(72,60,'Базовый')"><h4>Базовый</h4><p>1 час</p><strong>72 ₽</strong></div>
+            <div class="card" onclick="buyTime(144,120,'Премиум')"><h4>Премиум</h4><p>2 часа</p><strong>144 ₽</strong></div>
+            <div class="card" onclick="buyTime(216,180,'VIP')"><h4>VIP</h4><p>3 часа</p><strong>216 ₽</strong></div>
+            <div class="card" onclick="buyTime(250,720,'Железный')"><h4>Железный</h4><p>12 часов</p><strong>250 ₽</strong></div>
+            <div class="card" onclick="buyTime(450,1440,'Алмазный')"><h4>Алмазный</h4><p>24 часа</p><strong>450 ₽</strong></div>
             <div class="card" onclick="buyTime(5000,43800,'Ultimate')"><h4>🔥 Ultimate</h4><p>Месяц</p><strong>5000 ₽</strong></div>
+        </div>
+        <h3 style="margin-top:30px; margin-bottom:20px;">Привилегии</h3>
+        <div class="tariffs">
+            <div class="card" onclick="buyPrivilege('Новичок',15)"><h4>Новичок</h4><p>Цветной ник</p><strong>15 ₽</strong></div>
+            <div class="card" onclick="buyPrivilege('Профи',45)"><h4>Профи</h4><p>Свой канал</p><strong>45 ₽</strong></div>
+            <div class="card" onclick="buyPrivilege('Бог',50)"><h4>Бог</h4><p>Приоритет</p><strong>50 ₽</strong></div>
+            <div class="card" onclick="buyPrivilege('Цезарь',65)"><h4>Цезарь</h4><p>Максимум</p><strong>65 ₽</strong></div>
         </div>
     </div>
 
@@ -292,14 +327,14 @@ button:hover { background: #ff6b6b; }
 
 <audio id="alarm-sound" src="https://actions.google.com/sounds/v1/alarms/digital_watch_alarm_long.ogg" loop></audio>
 <audio id="msg-sound" src="https://actions.google.com/sounds/v1/cartoon/pop.ogg"></audio>
+
 <script>
 let username = localStorage.getItem('sniker_username');
 let balance = 0, timeLeft = 0, timerInterval = null;
 let myProfile = {};
-let currentMessengerChat = null, chatRefreshInterval = null, lastMsgCount = 0;
+let currentRoomId = null, roomRefreshInterval = null, lastMsgCount = 0;
 let mediaRecorder, audioChunks = [], isRecording = false;
 
-// Снег
 const snowContainer = document.getElementById('snow-container');
 if (snowContainer) {
     setInterval(() => {
@@ -315,11 +350,16 @@ if (snowContainer) {
     }, 200);
 }
 
-// ФИКС: Скрываем бан, если не залогинен, и наоборот
+const urlParams = new URLSearchParams(window.location.search);
+const inviteRoomId = urlParams.get('room');
+
 if (username) { 
     document.getElementById('login-screen').style.display='none'; 
     document.getElementById('ban-screen').style.display='none';
     updateBalance(); 
+    if (inviteRoomId) {
+        setTimeout(() => { openTab('messenger'); joinRoom(inviteRoomId, 'Приглашенный чат'); }, 1000);
+    }
 } else { 
     document.getElementById('login-screen').style.display='flex'; 
     document.getElementById('ban-screen').style.display='none';
@@ -380,23 +420,17 @@ function openTab(tabId) {
     document.getElementById(tabId).classList.add('active');
     const btn = document.getElementById('tab-'+tabId); if (btn) btn.classList.add('active');
     if (tabId === 'messenger') {
-        loadContacts();
-        if (chatRefreshInterval) clearInterval(chatRefreshInterval);
-        chatRefreshInterval = setInterval(loadMessengerMessages, 2000);
-        if (currentMessengerChat) fetch('/api/mark_read', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({user:username, contact:currentMessengerChat})});
+        loadRooms();
     } else if (tabId === 'admin') {
         loadAdminUsers();
     } else if (tabId === 'market') {
         loadMarket();
-    } else {
-        if (chatRefreshInterval) clearInterval(chatRefreshInterval);
     }
 }
 
 function openBanAppeal() {
     document.getElementById('ban-screen').style.display='none';
     openTab('messenger');
-    openMessengerChat('admin','👑 Администратор',0);
 }
 
 function updateBalance() {
@@ -468,112 +502,84 @@ function saveProfile() {
     }).then(() => { updateBalance(); alert('Профиль сохранён!'); });
 }
 
-function loadContacts() {
-    fetch('/api/messenger_users').then(r=>r.json()).then(users => {
-        const box = document.getElementById('all-contacts'); box.innerHTML = '';
-        users.forEach(u => {
-            if (u.username === username) return;
-            const isBanned = u.is_banned === 1 ? ' (БАН)' : '';
-            const price = u.msg_price > 0 ? ` [ЛС: ${u.msg_price}₽]` : '';
-            const v = u.is_verified === 1 ? ' ✅' : '';
-            box.innerHTML += `<div class="chat-item" onclick="openMessengerChat('${u.username}', '${u.nickname}', '${u.msg_price||0}')">
-                <b>${u.nickname}${v}</b>${isBanned}<br><small style="color:#8b9eb0;">${u.role}${price}</small>
+// ================= МЕССЕНДЖЕР (КОМНАТЫ) =================
+function loadRooms() {
+    fetch('/api/rooms').then(r=>r.json()).then(rooms => {
+        const box = document.getElementById('rooms-list');
+        box.innerHTML = '';
+        if (!rooms.length) {
+            box.innerHTML = '<p style="text-align:center; color:#8b9eb0; font-size:12px; margin-top:20px;">Нет чатов. Нажмите +</p>';
+            return;
+        }
+        rooms.forEach(r => {
+            box.innerHTML += `<div class="chat-room-item ${currentRoomId === r.id ? 'active' : ''}" onclick="joinRoom('${r.id}', '${r.name}')">
+                <div class="room-avatar">💬</div>
+                <div class="room-info">
+                    <div class="room-name">${r.name}</div>
+                    <div class="room-last-msg">${r.last_msg || 'Нет сообщений'}</div>
+                </div>
             </div>`;
         });
     });
 }
 
-function searchUser() {
-    const nick = document.getElementById('search-user-input').value.trim();
-    if (!nick) return;
-    fetch('/api/find_user', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({nickname:nick})})
-    .then(r=>r.json()).then(data => {
-        if (data.success) openMessengerChat(data.user.username, data.user.nickname, data.user.msg_price || 0);
-        else alert(data.message);
-    });
-}
-
-function openMessengerChat(user, nick, price) {
-    currentMessengerChat = user;
-    document.getElementById('chat-with-name').innerText = nick;
-    document.getElementById('chat-with-price').innerText = price > 0 ? `Цена ЛС: ${price}₽` : '';
-    fetch('/api/mark_read', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({user:username, contact:user})});
-    loadMessengerMessages();
-}
-
-function loadMessengerMessages() {
-    if (!currentMessengerChat) return;
-    fetch('/api/get_messages', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({user:username, contact:currentMessengerChat})})
-    .then(r=>r.json()).then(msgs => {
-        const box = document.getElementById('messenger-messages');
-        box.innerHTML = '';
-        msgs.forEach(m => {
-            const isMe = m.sender === username;
-            let content = m.text;
-            if (m.type === 'voice') content = `<audio controls src="${m.file}" style="max-width:200px;"></audio>`;
-            if (m.type === 'photo') content = `<img src="${m.file}" style="max-width:200px; border-radius:10px;">`;
-            const actions = isMe ? `<div style="font-size:11px; margin-top:8px;">
-                <a href="#" onclick="deleteMsg(${m.id});return false;" style="color:#ff4b4b; text-decoration:none;">Удалить</a> · 
-                <a href="#" onclick="editMsg(${m.id});return false;" style="color:#ffaa00; text-decoration:none;">Изменить</a>
-            </div>` : '';
-            box.innerHTML += `<div class="msg ${isMe?'user':'bot'}">${content}<div class="msg-time">${m.date}</div>${actions}</div>`;
+function joinRoom(id, name) {
+    currentRoomId = id;
+    document.getElementById('chat-room-title').innerText = name;
+    document.getElementById('room-status').innerText = 'id: ' + id;
+    document.getElementById('messenger-messages').innerHTML = '';
+    loadRooms();
+    if (roomRefreshInterval) clearInterval(roomRefreshInterval);
+    roomRefreshInterval = setInterval(() => {
+        fetch('/api/get_room_messages?room_id=' + id).then(r=>r.json()).then(msgs => {
+            const box = document.getElementById('messenger-messages');
+            box.innerHTML = '';
+            msgs.forEach(m => {
+                const isMe = m.sender === username;
+                box.innerHTML += `<div class="msg ${isMe?'user':'bot'}">${m.text}<div class="msg-time">${m.date}</div></div>`;
+            });
+            box.scrollTop = box.scrollHeight;
         });
-        if (msgs.length > lastMsgCount && lastMsgCount > 0) {
-            if (msgs[msgs.length-1].sender !== username) document.getElementById('msg-sound').play().catch(()=>{});
-        }
-        lastMsgCount = msgs.length;
-        box.scrollTop = box.scrollHeight;
-    });
+    }, 1500);
 }
 
 function sendMessengerMessage() {
     const input = document.getElementById('messenger-input-field');
     const text = input.value.trim();
-    if (!text || !currentMessengerChat) return;
-    fetch('/api/send_message', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({sender:username, receiver:currentMessengerChat, text, type:'text'})})
+    if (!text || !currentRoomId) return alert('Выберите чат!');
+    fetch('/api/send_room_message', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({sender: username, room_id: currentRoomId, text: text})})
     .then(r=>r.json()).then(d => {
-        if (d.success) { 
-            input.value=''; loadMessengerMessages(); updateBalance(); 
-            if (currentMessengerChat === 'support') {
-                fetch('/api/ai_reply', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message: text})})
-                .then(r=>r.json()).then(ai => {
-                    fetch('/api/send_message', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({sender:'support', receiver:username, text:ai.reply, type:'text'})}).then(() => loadMessengerMessages());
+        if(d.success) {
+            input.value = '';
+            fetch('/api/get_room_messages?room_id=' + currentRoomId).then(r=>r.json()).then(msgs => {
+                const box = document.getElementById('messenger-messages');
+                box.innerHTML = '';
+                msgs.forEach(m => {
+                    const isMe = m.sender === username;
+                    box.innerHTML += `<div class="msg ${isMe?'user':'bot'}">${m.text}<div class="msg-time">${m.date}</div></div>`;
                 });
-            }
-        } else alert(d.message || 'Ошибка');
-    });
-}
-
-function deleteMsg(id) { if (confirm('Удалить?')) fetch('/api/delete_message', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id, username})}).then(() => loadMessengerMessages()); }
-function editMsg(id) { const t = prompt('Новый текст:'); if (t) fetch('/api/edit_message', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id, text:t, username})}).then(() => loadMessengerMessages()); }
-
-function sendVoice() {
-    if (!currentMessengerChat) return alert('Выберите чат!');
-    if (isRecording) { mediaRecorder.stop(); isRecording = false; return; }
-    navigator.mediaDevices.getUserMedia({audio:true}).then(stream => {
-        mediaRecorder = new MediaRecorder(stream);
-        audioChunks = [];
-        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
-        mediaRecorder.onstop = () => {
-            const blob = new Blob(audioChunks, {type:'audio/webm'});
-            const fd = new FormData(); fd.append('file', blob, 'voice.webm');
-            fetch('/api/upload', {method:'POST', body:fd}).then(r=>r.json()).then(u => {
-                if (u.success) fetch('/api/send_message', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({sender:username, receiver:currentMessengerChat, text:'', type:'voice', file:u.url})}).then(() => loadMessengerMessages());
+                box.scrollTop = box.scrollHeight;
             });
-        };
-        mediaRecorder.start(); isRecording = true; alert('Запись...');
-    }).catch(err => alert('Ошибка микрофона: '+err));
-}
-
-function sendFile(input) {
-    if (!currentMessengerChat) return;
-    const file = input.files[0]; if (!file) return;
-    const fd = new FormData(); fd.append('file', file);
-    fetch('/api/upload', {method:'POST', body:fd}).then(r=>r.json()).then(u => {
-        if (u.success) fetch('/api/send_message', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({sender:username, receiver:currentMessengerChat, text:'', type:'photo', file:u.url})}).then(() => { loadMessengerMessages(); input.value=''; });
+        }
     });
 }
 
+function openInviteModal() {
+    fetch('/api/create_room', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username: username})})
+    .then(r=>r.json()).then(d => {
+        if(d.success) {
+            const link = window.location.origin + '/?room=' + d.room_id;
+            document.getElementById('invite-link-text').innerText = link;
+            document.getElementById('invite-modal').style.display = 'flex';
+            loadRooms();
+        }
+    });
+}
+
+function closeInviteModal() { document.getElementById('invite-modal').style.display = 'none'; }
+function copyInviteLink() { navigator.clipboard.writeText(document.getElementById('invite-link-text').innerText); alert('Скопировано!'); }
+
+// ИГРЫ И ПРОЧЕЕ
 function openCase(price) {
     if (balance < price) return alert('Мало денег!');
     let win = price===50 ? (Math.random()<0.05?100:25) : price===100 ? (Math.random()<0.1?169:69) : 0;
